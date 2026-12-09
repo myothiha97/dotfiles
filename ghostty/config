@@ -130,7 +130,8 @@ shell-integration-features = no-cursor
 # Stroke weight. `font-thicken` is a macOS-only stroke thickening, and
 # `font-thicken-strength` scales it from 0 to 255.
 #
-# CURRENT STATE: strength 180, tuned for JetBrains Mono at 13pt (2026-10-14).
+# CURRENT STATE: off, by choice (2026-12). The old strength 180 (tuned for
+# JetBrains Mono at 13pt, 2026-10-14) stays below as a comment to go back to.
 # Commenting the strength line out does NOT turn thickening off: it falls back
 # to Ghostty's default of 255, the heaviest. Only `font-thicken = false` turns it off.
 #
@@ -170,10 +171,11 @@ shell-integration-features = no-cursor
 #
 # Ghostty has no trailing comments: `true # note` is read as the value and the
 # whole line is rejected. Keep notes on their own lines.
-font-thicken = true
-font-thicken-strength = 180
+font-thicken = false
+# font-thicken = true
+# font-thicken-strength = 180
 
-# Adjust the strength only for a whole-terminal problem. It is a 0-255 dial:
+# With thickening on, adjust the strength only for a whole-terminal problem. It is a 0-255 dial:
 # 180 and up starts softening glyph edges, 140 measured faded.
 #
 # Two other knobs, only if the strength dial alone can't get there:
