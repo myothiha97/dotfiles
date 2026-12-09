@@ -204,13 +204,14 @@ window-vsync = true
 #                  that was best for the trackpad. Lower it if too fast.
 mouse-scroll-multiplier = precision:3,discrete:1
 
-# Colorspace: srgb (the default) shows theme hex values exactly, since themes
-# are made in sRGB. display-p3 read them as P3, which made every color more
-# saturated and shifted blues toward cyan, on both screens. srgb measured 10-20%
-# less saturated with near-equal contrast, so it is calmer on the eyes. If the
-# external monitor looks harsher than the MacBook, check its macOS color
-# profile first (System Settings > Displays), not this setting.
-window-colorspace = srgb
+# Colorspace: display-p3, kept by choice (2026-12-09) after trying srgb from
+# 2026-11-23. Themes are made in sRGB, so display-p3 reads their hex values as
+# P3: every color is more saturated and blues shift toward cyan. srgb (Ghostty's
+# default) shows the hex values exactly and measured 10-20% less saturated with
+# near-equal contrast. If the external monitor looks harsher than the MacBook,
+# check its macOS color profile first (System Settings > Displays), not this
+# setting.
+window-colorspace = display-p3
 
 # Send CSI u sequence for Ctrl+I to distinguish from Tab
 keybind = ctrl+i=csi:105;5u
