@@ -169,7 +169,17 @@ one. Linking the directory keeps every write inside the repo.
 
 `automatic_backups/` is gitignored; Karabiner fills it on its own.
 
-The Finder rules give Finder vim motions while it is the frontmost app: `j`/`k`
+World of Warcraft rules, active only while WoW is the frontmost app: Cmd+Q,
+Cmd+H, Cmd+M, Cmd+W, Cmd+Space and Cmd+Tab do nothing, so a stray key cannot
+quit or hide the game, and Caps Lock is plain Control (no Escape when tapped
+alone). They sit above the global Caps Lock rule, which they override.
+
+The NuPhy F3 (Mission Control), Dictation and F6 (Do Not Disturb) keys do
+nothing. The rule has no device condition, so any keyboard that sends these
+key codes is affected, not only the NuPhy.
+
+The Finder vim rule is turned off in the Karabiner UI (since 2026-12-08). When
+on, it gives Finder vim motions while it is the frontmost app: `j`/`k`
 move, `h`/`l` collapse and expand, `ctrl-d`/`ctrl-u` page, `gg`/`G` jump,
 `y`/`p` copy and paste, `v` visual select, `x` trash. `Return` and `/` switch to
 an insert mode so typing works for renaming and searching, and `Escape` switches
