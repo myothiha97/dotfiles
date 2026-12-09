@@ -4,17 +4,18 @@
 # centered on its display. Bound in skhd to Cmd+Shift+Y for Ghostty only.
 # Ghostty has no "resize to N x M" action, so yabai does the resize.
 #
-# Sizes are in points, measured at font-size 14. Neither is the current
-# ghostty/config default (152x38, about 1301x982), so from a new window the
-# first press shrinks to small:
-#   small  892x652  = 111x26, the default until 2026-12-01
-#   medium 1284x960 = 160x40, the default before that
+# Sizes are yabai window frames in points, title bar included. From a new
+# window the first press shrinks to small:
+#   small  892x652  = 104x24 now (111x26 at font-size 14, the default until
+#                     2026-12-01)
+#   medium 1300x990 = 152x38 at font-size 14.2, the ghostty/config default
+# Update medium when window-width/height or the font size changes.
 
 YABAI=/opt/homebrew/bin/yabai
 JQ=/usr/bin/jq
 
 SMALL_W=892 SMALL_H=652
-MEDIUM_W=1284 MEDIUM_H=960
+MEDIUM_W=1300 MEDIUM_H=990
 
 window=$("$YABAI" -m query --windows --window) || exit 0
 display=$("$YABAI" -m query --displays --window) || exit 0
