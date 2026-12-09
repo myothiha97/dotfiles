@@ -270,6 +270,7 @@ AeroSpace is retained as a fallback but has `start-at-login = false`.
 - Selected Command keys are translated to Meta keys for Neovim.
 - Cmd+`n`/`p` and Cmd+`0`-`9` are translated for tmux session switching (see below).
 - macOS Option is not globally treated as Alt.
+- Custom app icon, `ghostty/tm-icon-2.png` (quit and reopen to apply).
 
 `Cmd+Ctrl+L` is not bound in skhd, so it reaches Ghostty.
 

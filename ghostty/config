@@ -304,3 +304,6 @@ keybind = super+digit_9=text:\x1b[27;5;57~
 keybind = super+zero=text:\x1b[27;5;48~
 keybind = super+digit_0=text:\x1b[27;5;48~
 
+# Custom app icon (Dock and app switcher). Needs a full quit and reopen.
+macos-icon = custom
+macos-custom-icon = /Users/mtkh97/.dotfiles/ghostty/tm-icon-2.png
