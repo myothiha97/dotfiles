@@ -481,7 +481,7 @@ preferences, not part of this config file, so they are not tracked here.
 ## zsh and lazygit
 
 Useful aliases include `vim`/`vi` for Neovim, `g` for Git, `lg` for Lazygit,
-`pn` for pnpm, `tm` for tmux, and `cc` for Claude Code. `copybr` copies the current
+`pn` for pnpm, `tm` and `tx` for tmux, and `cc` for Claude Code. `copybr` copies the current
 Git branch name.
 
 Lazygit uses Git's default commit order to avoid slow full-history sorting. Its
