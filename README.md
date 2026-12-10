@@ -272,7 +272,7 @@ AeroSpace is retained as a fallback but has `start-at-login = false`.
 
 ## Ghostty
 
-- JetBrains Mono at 14.2 pt, macOS font thickening off.
+- JetBrains Mono at 14.2 pt, macOS font thickening on at strength 120.
 - New windows open at 152x38 cells (about 1301x982 pt), centered on the 1920x1080 external monitor.
   `Cmd+Shift+U` toggles between that size and filling the screen (zoom, not
   fullscreen).

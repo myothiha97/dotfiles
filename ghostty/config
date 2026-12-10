@@ -130,8 +130,9 @@ shell-integration-features = no-cursor
 # Stroke weight. `font-thicken` is a macOS-only stroke thickening, and
 # `font-thicken-strength` scales it from 0 to 255.
 #
-# CURRENT STATE: off, by choice (2026-12). The old strength 180 (tuned for
-# JetBrains Mono at 13pt, 2026-10-14) stays below as a comment to go back to.
+# CURRENT STATE: on at strength 120, judged by eye (2026-12-10) for JetBrains Mono
+# at 14.2pt. Off read too thin; 180 read heavier than needed. The old 180 line
+# stays below as a comment to go back to.
 # Commenting the strength line out does NOT turn thickening off: it falls back
 # to Ghostty's default of 255, the heaviest. Only `font-thicken = false` turns it off.
 #
@@ -150,6 +151,11 @@ shell-integration-features = no-cursor
 #   165 -- recommended after that measurement, then superseded before it was ever
 #       judged, because the measurement also showed the ACTUAL complaint was not
 #       this dial at all.
+#   180 -- tuned for 13pt on 2026-10-14 and ran until 2026-12.
+#   font-thicken = false -- tried again in 2026-12 at 14.2pt, still too thin.
+#   120 -- current, 2026-12-10. Lighter than 180 but not faded at 14.2pt. The
+#       older "100 and 140 read faded" notes were made at 13pt, so the larger
+#       size is what lets a lower strength work now.
 #
 # WHY THIS DIAL WAS BEING TOUCHED AT ALL, and why it should not be again:
 # the thing that looked wrong was the CodeCompanion chat panel reading too bright.
@@ -159,7 +165,8 @@ shell-integration-features = no-cursor
 # and every other terminal pane, to fix one panel worth ~25% of the screen. Wrong
 # scope. It was fixed at its own layer instead: `CodeCompanionChatText` in
 # lua/plugins/codecompanion.lua, which is already chat-scoped and costs nothing
-# elsewhere. That freed this dial to go back to whatever suits code, which is 255.
+# elsewhere. That freed this dial to go back to whatever suits code (then 255,
+# now 120, see the history above).
 #
 # So: if ONE pane looks wrong, fix that pane. Only touch this dial when ALL text in
 # the terminal is wrong. Ghostty has no text gamma/contrast correction of its own,
@@ -171,12 +178,14 @@ shell-integration-features = no-cursor
 #
 # Ghostty has no trailing comments: `true # note` is read as the value and the
 # whole line is rejected. Keep notes on their own lines.
-font-thicken = false
-# font-thicken = true
+# font-thicken = false
+font-thicken = true
 # font-thicken-strength = 180
+font-thicken-strength = 120
 
-# With thickening on, adjust the strength only for a whole-terminal problem. It is a 0-255 dial:
-# 180 and up starts softening glyph edges, 140 measured faded.
+# Adjust the strength only for a whole-terminal problem. It is a 0-255 dial:
+# 180 and up starts softening glyph edges; at 13pt 140 measured faded, at 14.2pt
+# 120 reads right.
 #
 # Two other knobs, only if the strength dial alone can't get there:
 #   * Thin strokes read as small type. One step up compensates without weight, and
