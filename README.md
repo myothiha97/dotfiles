@@ -219,6 +219,7 @@ Window placement, in every app (overrides any app's own use of these keys):
 | --- | --- |
 | `Cmd+Option+Arrows` | Nudge the window 20 pt (replaces Ghostty's unused `goto_split`) |
 | `Cmd+Shift+C` | Center the window on its display (`yabai/center-window.sh`) |
+| `Cmd+Shift+Y` | Ghostty only: toggle small (892x652 pt) and the default size (152x38), centered (`yabai/toggle-size.sh`) |
 | `Cmd+Shift+U` | Toggle filling the display and back (`yabai/toggle-fill.sh`; Ghostty keeps its own `toggle_maximize`) |
 
 Enable both services at login:
@@ -266,10 +267,12 @@ AeroSpace is retained as a fallback but has `start-at-login = false`.
 
 ## Ghostty
 
-- JetBrains Mono at 14 pt with macOS font thickening at strength 180.
-- New windows open at 160x40 cells, centered on the 1920x1080 external monitor.
+- JetBrains Mono at 14.2 pt, macOS font thickening off.
+- New windows open at 152x38 cells (about 1301x982 pt), centered on the 1920x1080 external monitor.
   `Cmd+Shift+U` toggles between that size and filling the screen (zoom, not
   fullscreen).
+  `Cmd+Shift+Y` toggles between that size and a small 892x652 pt (104x24),
+  centered (skhd + `yabai/toggle-size.sh`).
 - Dark background (`#171716`) at 0.9 opacity with blur 20, and display-P3
   output.
 - `Cmd+Ctrl+L` is sent to tmux as `C-M-l` to open a Claude pane (see tmux).
@@ -277,6 +280,7 @@ AeroSpace is retained as a fallback but has `start-at-login = false`.
 - Selected Command keys are translated to Meta keys for Neovim.
 - Cmd+`n`/`p` and Cmd+`0`-`9` are translated for tmux session switching (see below).
 - macOS Option is not globally treated as Alt.
+- Custom app icon, `ghostty/tm-icon-2.png` (quit and reopen to apply).
 
 `Cmd+Ctrl+L` is not bound in skhd, so it reaches Ghostty.
 

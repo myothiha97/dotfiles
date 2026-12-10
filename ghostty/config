@@ -23,18 +23,18 @@ macos-option-as-alt = false
 # Restart Ghostty after changing these values. If the change still does not
 # show up, log out of macOS and back in once.
 
-# window size, in grid cells, so it depends on font-size. 160x40 at font-size 14
-# fills the 1284x960 window placed by hand on 2026-11-02 (was 160x44 at 13).
-window-width = 160
-window-height = 40
+# window size, in grid cells, so it depends on font-size. 152x38 at font-size
+# 14.2 is about 1301x982 pt, set 2026-12-01 (was 111x26, 892x652).
+window-width = 152
+window-height = 38
 
 # Top-left corner, in points from the top-left of the primary screen's visible
-# area (below the menu bar). Centers the 1284x960 window on the 1920x1080
-# external monitor: x = (1920 - 1284) / 2, y = (1080 - 960) / 2.
-window-position-x = 318
-window-position-y = 60
+# area (below the menu bar). Centers the ~1301x982 window on the 1920x1080
+# external monitor: x = (1920 - 1301) / 2, y = (1080 - 982) / 2.
+window-position-x = 309
+window-position-y = 49
 
-# Two sizes: new windows open in the centered 160x40 "sm" frame above, and
+# Two sizes: new windows open in the centered 152x38 frame above, and
 # Cmd+Shift+U toggles to filling the screen and back (macOS zoom, not
 # fullscreen, so no separate Space). skhd passes Cmd+Shift+U through to Ghostty
 # (other apps get yabai/toggle-fill.sh); Karabiner (its u rules are Finder-only),
@@ -130,7 +130,8 @@ shell-integration-features = no-cursor
 # Stroke weight. `font-thicken` is a macOS-only stroke thickening, and
 # `font-thicken-strength` scales it from 0 to 255.
 #
-# CURRENT STATE: strength 180, tuned for JetBrains Mono at 13pt (2026-10-14).
+# CURRENT STATE: off, by choice (2026-12). The old strength 180 (tuned for
+# JetBrains Mono at 13pt, 2026-10-14) stays below as a comment to go back to.
 # Commenting the strength line out does NOT turn thickening off: it falls back
 # to Ghostty's default of 255, the heaviest. Only `font-thicken = false` turns it off.
 #
@@ -170,10 +171,11 @@ shell-integration-features = no-cursor
 #
 # Ghostty has no trailing comments: `true # note` is read as the value and the
 # whole line is rejected. Keep notes on their own lines.
-font-thicken = true
-font-thicken-strength = 180
+font-thicken = false
+# font-thicken = true
+# font-thicken-strength = 180
 
-# Adjust the strength only for a whole-terminal problem. It is a 0-255 dial:
+# With thickening on, adjust the strength only for a whole-terminal problem. It is a 0-255 dial:
 # 180 and up starts softening glyph edges, 140 measured faded.
 #
 # Two other knobs, only if the strength dial alone can't get there:
@@ -204,13 +206,13 @@ window-vsync = true
 #                  that was best for the trackpad. Lower it if too fast.
 mouse-scroll-multiplier = precision:3,discrete:1
 
-# Colorspace: kept on display-p3 on purpose, for the external monitor (Samsung
-# LS24C33xG, 1080p), which is the main screen. display-p3 reads theme hex values
-# as P3 instead of sRGB, so colors come out more saturated than the theme's
-# exact values. That is the preferred look on the external. The default (srgb)
-# is the color-accurate choice. On the MacBook Retina screen colors can still
-# look duller, but that comes from the display (thinner text at 2x, brightness,
-# True Tone), not from this setting.
+# Colorspace: display-p3, kept by choice (2026-12-09) after trying srgb from
+# 2026-11-23. Themes are made in sRGB, so display-p3 reads their hex values as
+# P3: every color is more saturated and blues shift toward cyan. srgb (Ghostty's
+# default) shows the hex values exactly and measured 10-20% less saturated with
+# near-equal contrast. If the external monitor looks harsher than the MacBook,
+# check its macOS color profile first (System Settings > Displays), not this
+# setting.
 window-colorspace = display-p3
 
 # Send CSI u sequence for Ctrl+I to distinguish from Tab
@@ -302,3 +304,6 @@ keybind = super+digit_9=text:\x1b[27;5;57~
 keybind = super+zero=text:\x1b[27;5;48~
 keybind = super+digit_0=text:\x1b[27;5;48~
 
+# Custom app icon (Dock and app switcher). Needs a full quit and reopen.
+macos-icon = custom
+macos-custom-icon = /Users/mtkh97/.dotfiles/ghostty/tm-icon-2.png
