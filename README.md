@@ -421,6 +421,11 @@ Changes on top of the plugin:
   behaviour: it switches to the window where `u` was first pressed.
 - `prefix + d` cannot close the picker. That popup runs fzf directly, not a
   nested tmux client like `u`, so tmux never sees the prefix there.
+- `prefix + o` inside the popup closes it and opens yazi in the outer client,
+  because a popup does not pass images through and every preview shows a stale
+  one. `prefix + o` from yazi goes back and reopens the popup, unless Claude
+  has exited. This calls the plugin's `scripts/launch.sh`, so a plugin update
+  that moves it breaks only the reopen (a message says to use `prefix + u`).
 
 `Y` sets `CLAUDE_CONFIG_DIR` in tmux's global environment (`~/.claude-work`
 for work, unset for personal, same as `cl`) and shows a message. The status bar

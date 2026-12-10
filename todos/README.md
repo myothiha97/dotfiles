@@ -71,6 +71,7 @@ To add an idea: create one file in the matching folder, add its row below
 | [`claude-hatch-agent-layer.md`](tmux/claude-hatch-agent-layer.md) | Claude sessions in hidden popup sessions (tmux-claude-hatch), kept out of the session pickers; prefix + Y account switch; made by choice on request | done |
 | [`claude-popup-simplify.md`](tmux/claude-popup-simplify.md) | Claude popup back to plugin defaults: drop ctrl-f hide (picker keeps ctrl-f), revert no-switch open from the picker; made by choice on request | done |
 | [`claude-hatch-key-rotation.md`](tmux/claude-hatch-key-rotation.md) | rotate prefix + y/u/i: popup to u, picker to i, display-message to y; made by choice on request | done |
+| [`yazi-return-missing-pane.md`](tmux/yazi-return-missing-pane.md) | prefix + o from yazi does nothing if the remembered pane is gone: tmux 3.8 `display-message -p -t` exits 0 on a missing pane | open |
 
 ## typora
 
