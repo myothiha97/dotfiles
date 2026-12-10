@@ -103,6 +103,7 @@ alias g="git"
 alias lg="lazygit"
 alias cl="claude" # cl = alias for claude code
 alias tm="tmux"
+alias tx="tmux"
 # yazi: `f` cds to where you quit (plain `yazi` does not). `q` quits and cds,
 # `Q` quits and stays put.
 function f() {
