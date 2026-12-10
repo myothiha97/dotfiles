@@ -19,6 +19,7 @@ and symlinked to their live locations.
 | `obsidian` | GitHub Dark snippets and four small plugins (Mermaid theme, focus mode, Vim scrolling) | `~/notes/professional-career/.obsidian/` |
 | `yazi` | Terminal file manager layout and extra keys | `~/.config/yazi/` |
 | `zshrc` | Shell completion, aliases, tools, and prompt | `~/.zshrc` |
+| `herdr` | Herdr app (agent workspace) keys | `~/.config/herdr-app/` |
 
 Neovim is maintained separately at
 [`~/.config/nvim`](https://github.com/myothiha97/nvim).
@@ -63,6 +64,9 @@ for f in $(cd ~/.dotfiles/obsidian && find . -type f | sed 's|^\./||'); do
   mkdir -p "$vault/$(dirname "$f")"
   ln -sf ~/.dotfiles/obsidian/"$f" "$vault/$f"
 done
+
+# Herdr: open the app once first so it creates ~/.config/herdr-app
+ln -sf ~/.dotfiles/herdr/keys.json ~/.config/herdr-app/keys.json
 ```
 
 Back up any existing real file before replacing it with a symlink.
@@ -207,6 +211,7 @@ focus applications across native macOS Spaces without the normal Space animation
 | `Cmd+Ctrl+O` | IINA |
 | `Cmd+Ctrl+U` | Claude |
 | `Cmd+Ctrl+,` | Obsidian |
+| `Cmd+Ctrl+W` | Herdr |
 
 `Cmd+Ctrl+L` is left unbound on purpose, so it reaches tmux (Claude pane).
 
@@ -538,6 +543,37 @@ Known limitations and concerns:
 
 Lazygit's `state.yml` is intentionally not tracked because it contains changing
 runtime state.
+
+## Herdr
+
+The Herdr desktop app is the agent workspace, kept apart from Ghostty + tmux
+so its keys never clash with the tmux ones. Only `keys.json` is tracked. The
+rest of `~/.config/herdr-app/` is written by the app (shipped mods, type files,
+data). `settings.json` stays untracked because the app's Settings window
+rewrites it, and an atomic rewrite would replace a symlink with a real file.
+
+Herdr does not see edits made through a symlink. After editing `keys.json`
+here, run `touch -h ~/.config/herdr-app/keys.json` to reload it. Invalid keys
+are reported in `~/.config/herdr-app/keys.error`, and the app keeps the last
+good version.
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+1..9` | Go to space 1-9 |
+| `Cmd+Alt+]` / `Cmd+Alt+[` | Next / previous space |
+| `Cmd+N` | New space |
+| `Cmd+1..9` | Go to tab 1-9 |
+| `Cmd+Shift+]` / `Cmd+Shift+[` | Next / previous tab (`Ctrl+Tab` / `Ctrl+Shift+Tab` too) |
+| `Cmd+T` / `Cmd+W` | New / close tab |
+| `Cmd+D` / `Cmd+Shift+D` | Split pane right / down |
+| `Cmd+Shift+W` | Close pane |
+| `Cmd+B` | Show or hide the sidebar |
+| `Cmd+Shift+L` | Switch layout |
+| `Cmd+/` | All shortcuts |
+
+`Ctrl+1..9` and `Ctrl+V` (paste image) are taken from the program in the pane,
+so Neovim inside Herdr loses `Ctrl+V` (visual block). `Ctrl+Alt+Shift+Esc` sets
+`keys.json` aside and restores the defaults.
 
 ## Adding another config
 
