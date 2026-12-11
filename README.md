@@ -303,10 +303,11 @@ The prefix is `Ctrl+Space`.
 | --- | --- |
 | `v` / `e` | Split left-right / top-bottom in the current path |
 | `h` `j` `k` `l` | Move between panes |
+| `[` / `]` | Jump to the last pane (both toggle) |
 | `Ctrl+h/j/k/l` | Resize panes |
 | `n` / `p` / `Tab` | Next, previous, or last window |
 | `c` | Create a window in the current path |
-| `Enter` | Enter copy mode |
+| `;` | Toggle copy mode (`Enter` also enters it) |
 | `x` / `X` / `Q` | Kill pane, window, or session |
 | `r` | Reload the configuration |
 
