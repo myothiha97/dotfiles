@@ -1,11 +1,12 @@
 #!/bin/sh
 
-# Toggle the focused Ghostty window between its small and medium sizes,
-# centered on its display. Bound in skhd to Cmd+Shift+Y for Ghostty only.
-# Ghostty has no "resize to N x M" action, so yabai does the resize.
+# Cycle the focused Ghostty window through small, medium and filling its
+# display (small -> medium -> fill -> small), centered. Any other size goes to
+# small. Bound in skhd to Cmd+Shift+Y for Ghostty only. Ghostty has no
+# "resize to N x M" action, so yabai does the resize.
 #
-# Sizes are yabai window frames in points, title bar included. From a new
-# window the first press shrinks to small:
+# Sizes are yabai window frames in points, title bar included. A new window
+# opens at medium, so the first press fills the display:
 #   small  892x652  = 104x24 now (111x26 at font-size 14, the default until
 #                     2026-12-01)
 #   medium 1300x990 = 152x38 at font-size 14.2, the ghostty/config default
@@ -21,8 +22,17 @@ window=$("$YABAI" -m query --windows --window) || exit 0
 display=$("$YABAI" -m query --displays --window) || exit 0
 width=$(printf '%s' "$window" | "$JQ" -r '.frame.w | round')
 
-# At the small size (allow 2 pt of rounding): grow. Any other size: shrink.
-if [ $((width - SMALL_W)) -ge -2 ] && [ $((width - SMALL_W)) -le 2 ]; then
+# True when the width is within 2 pt of $1 (rounding).
+near() { [ $((width - $1)) -ge -2 ] && [ $((width - $1)) -le 2 ]; }
+
+# Medium: fill the display (same grid as yabai/toggle-fill.sh).
+if near "$MEDIUM_W"; then
+  "$YABAI" -m window --grid 1:1:0:0:1:1
+  exit 0
+fi
+
+# Small: grow to medium. Any other size, filled included: shrink to small.
+if near "$SMALL_W"; then
   w=$MEDIUM_W h=$MEDIUM_H grow=true
 else
   w=$SMALL_W h=$SMALL_H grow=false
