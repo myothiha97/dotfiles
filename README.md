@@ -377,7 +377,16 @@ exits, and the other panes get their previous sizes back.
 
 If the window already has a Claude pane, the key focuses it instead: the pane
 the key opened, otherwise the first pane running `claude*` (one started by
-hand). Pressing it while already on the Claude pane does nothing.
+hand).
+
+Pressing it on the pane the key opened hides that pane, and Claude keeps
+running. Pressing it again in the same window brings the pane back on the right
+with its conversation intact. While hidden, the pane lives in its own detached
+session, `claude-pane-<n>`, sized like the pane so Claude sees no resize. The
+`claude-` prefix keeps it out of the session pickers, and the hatch picker
+(prefix + i) can open it in a popup. If Claude exited while hidden, the key
+opens a new one. After a hide, focus goes where it goes when Claude exits: the
+pane that was active when Claude came in.
 
 The binding is in `tmux/.tmux.conf` and the open and restore logic is in
 `tmux/claude-pane.sh`, whose header explains how the restore works. The key
@@ -404,8 +413,11 @@ Known limits, all minor:
 - With several Claude panes, the one the key opened wins, otherwise the first
   one in pane order.
 - Focusing the Claude pane unzooms the window if another pane was zoomed.
-- It is not a toggle: pressing it on the Claude pane does not jump back. That
-  would be `select-pane -l` in the already-focused case.
+- Only the pane the key opened can be hidden. On a Claude started by hand the
+  key does nothing, and Claude is not hidden when it is the window's only pane.
+- Closing the window also ends its hidden Claude (a `window-unlinked` hook in
+  `tmux/.tmux.conf`). Moving the window to another session keeps it. The
+  conversation can still be picked up with `claude --resume`.
 - Outside tmux, Ghostty still sends the key's escape sequence, which a plain
   shell may show as a few stray characters.
 
