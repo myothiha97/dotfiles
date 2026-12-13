@@ -76,6 +76,7 @@ To add an idea: create one file in the matching folder, add its row below
 | [`yazi-return-missing-pane.md`](tmux/yazi-return-missing-pane.md) | prefix + o from yazi does nothing if the remembered pane is gone: tmux 3.8 `display-message -p -t` exits 0 on a missing pane | open |
 | [`keyboard-scroll-no-prefix.md`](tmux/keyboard-scroll-no-prefix.md) | Shift+PageUp enters copy mode and scrolls without the prefix; made by choice on request; Ghostty's shift+page_up default not tested | done |
 | [`copy-mode-on-semicolon.md`](tmux/copy-mode-on-semicolon.md) | prefix + ; toggles copy mode; prefix + [ / ] run last-pane; paste-buffer dropped; made by choice on request | done |
+| [`claude-pane-toggle.md`](tmux/claude-pane-toggle.md) | Cmd+Ctrl+L hides the Claude pane (break-pane to a hidden session) and shows it again with Claude still running; made by choice on request | done |
 
 ## typora
 
