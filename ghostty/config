@@ -315,4 +315,4 @@ keybind = super+digit_0=text:\x1b[27;5;48~
 
 # Custom app icon (Dock and app switcher). Needs a full quit and reopen.
 macos-icon = custom
-macos-custom-icon = /Users/mtkh97/.dotfiles/ghostty/neovim-icon.png
+macos-custom-icon = /Users/mtkh97/.dotfiles/ghostty/neovim-icon-78.png
