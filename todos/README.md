@@ -45,6 +45,7 @@ To add an idea: create one file in the matching folder, add its row below
 | [`small-window-size-toggle.md`](ghostty/small-window-size-toggle.md) | Cmd+Shift+Y toggles small 111x26 and medium 160x40, Cmd+Shift+U full screen; default later changed to 152x38; made by choice on request | done |
 | [`larger-default-window-size.md`](ghostty/larger-default-window-size.md) | new windows open at 152x38, centered; made by choice on request | done |
 | [`three-size-toggle.md`](ghostty/three-size-toggle.md) | Cmd+Shift+Y cycles small, medium and fill instead of two sizes; made by choice on request | done |
+| [`neovim-app-icon.md`](ghostty/neovim-app-icon.md) | Neovim mark as the Ghostty Dock icon, on a generated 1024x1024 rounded square; made by choice on request | done |
 
 ## git
 
