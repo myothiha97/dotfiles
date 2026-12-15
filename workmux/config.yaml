@@ -29,8 +29,8 @@ files:
   copy:
     - .env*
 
-# Dashboard (prefix + i): preview at 30% of the popup instead of the default
-# 60%, so the agent list gets most of the room. - and + still resize it.
+# Dashboard (prefix + i): preview at 50% of the popup instead of the default
+# 60%, so less agent output fills the popup. - and + still resize it.
 dashboard:
-  preview_size: 30
+  preview_size: 50
 theme: teal-drift
