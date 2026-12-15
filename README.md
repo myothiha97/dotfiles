@@ -20,6 +20,7 @@ and symlinked to their live locations.
 | `yazi` | Terminal file manager layout and extra keys | `~/.config/yazi/` |
 | `zshrc` | Shell completion, aliases, tools, and prompt | `~/.zshrc` |
 | `herdr` | Herdr app (agent workspace) keys | `~/.config/herdr-app/` |
+| `workmux` | Git worktree + tmux window per agent task, pane layout | `~/.config/workmux/config.yaml` |
 
 Neovim is maintained separately at
 [`~/.config/nvim`](https://github.com/myothiha97/nvim).
@@ -45,6 +46,9 @@ ln -sf ~/.dotfiles/yazi/keymap.toml ~/.config/yazi/keymap.toml
 ln -sf ~/.dotfiles/yazi/theme.toml ~/.config/yazi/theme.toml
 
 ln -s ~/.dotfiles/karabiner ~/.config/karabiner
+
+mkdir -p ~/.config/workmux
+ln -sf ~/.dotfiles/workmux/config.yaml ~/.config/workmux/config.yaml
 
 mkdir -p "$HOME/Library/Application Support/lazygit"
 ln -sf ~/.dotfiles/lazygit/config.yml \
@@ -383,10 +387,18 @@ Pressing it on the pane the key opened hides that pane, and Claude keeps
 running. Pressing it again in the same window brings the pane back on the right
 with its conversation intact. While hidden, the pane lives in its own detached
 session, `claude-pane-<n>`, sized like the pane so Claude sees no resize. The
-`claude-` prefix keeps it out of the session pickers, and the hatch picker
-(prefix + i) can open it in a popup. If Claude exited while hidden, the key
-opens a new one. After a hide, focus goes where it goes when Claude exits: the
-pane that was active when Claude came in.
+`claude-` prefix keeps it out of the session pickers. If Claude exited while
+hidden, the key opens a new one. After a hide, focus goes where it goes when
+Claude exits: the pane that was active when Claude came in.
+
+In a workmux window (one made by `workmux add`), the key works on the Claude
+pane workmux started and never opens a second one: from another pane it
+focuses Claude, on Claude it zooms the pane beside it so Claude is hidden and
+keeps running, and pressed again it brings Claude back. It zooms instead of
+moving Claude to a hidden session, so the tab's status icon and the dashboard
+keep finding it. While hidden, `Cmd+H/J/K/L` stay put, as in any zoomed
+window. Windows from `prefix + c` and all other windows keep the behaviour
+above.
 
 The binding is in `tmux/.tmux.conf` and the open and restore logic is in
 `tmux/claude-pane.sh`, whose header explains how the restore works. The key
@@ -413,60 +425,64 @@ Known limits, all minor:
 - With several Claude panes, the one the key opened wins, otherwise the first
   one in pane order.
 - Focusing the Claude pane unzooms the window if another pane was zoomed.
-- Only the pane the key opened can be hidden. On a Claude started by hand the
-  key does nothing, and Claude is not hidden when it is the window's only pane.
+- Only the pane the key opened can be hidden (workmux windows aside, see
+  above). On a Claude started by hand the key does nothing, and Claude is not
+  hidden when it is the window's only pane.
 - Closing the window also ends its hidden Claude (a `window-unlinked` hook in
   `tmux/.tmux.conf`). Moving the window to another session keeps it. The
   conversation can still be picked up with `claude --resume`.
 - Outside tmux, Ghostty still sends the key's escape sequence, which a plain
   shell may show as a few stray characters.
 
-### Claude hatch (agent popups)
+### workmux (parallel agents)
 
-[tmux-claude-hatch](https://github.com/craftzdog/tmux-claude-hatch) keeps Claude
-Code sessions in their own layer: each runs in a hidden `claude-<hash>` session
-per directory, shown in a popup. `list-sessions.sh` filters `claude-*` out, so
-the session pickers and shortcuts list only work sessions.
+[workmux](https://workmux.dev) (`brew install workmux`) runs each agent task in
+its own git worktree and tmux window, so parallel agents never edit the same
+files. Config: `workmux/config.yaml`.
+
+- `workmux add <branch>` creates the worktree (next to the repo, in
+  `<project>__worktrees/`), copies `.env*` into it, and opens a window named
+  after the branch with a Nerd Font branch icon in front (as in workmux's
+  demo): `nvim` on the left, `claude` on the right at 35%.
+- `workmux merge` merges the branch and cleans up; `workmux remove` drops it.
+- Each agent window shows its status after its name in the status bar: 🤖
+  working, 💬 waiting for input (for example a permission prompt), ✅ done.
+  The icon comes from Claude hooks (`workmux set-window-status`) and is read
+  as a plain option in `window-status-format`, so no shell runs on redraw.
 
 | Keys after prefix | Action |
 | --- | --- |
-| `u` | Open the Claude popup for the current directory (reattach if it exists) |
-| `d` | Inside the popup: hide it, Claude keeps running. Outside: normal detach |
-| `i` | Agent picker: status, live preview, `Ctrl+x` kill, `Ctrl+y` copy location |
+| `i` | Dashboard popup: every agent with status, diff and a live preview. `Enter` go to it, `d` diff, `Tab` worktrees view, `q` close |
 | `y` | `display-message` (tmux's default `i`, moved to make room) |
 | `Y` | Switch the Claude account between work and personal |
 
-Changes on top of the plugin:
-
-- Agent picker: `Ctrl+j` / `Ctrl+k` move, `Enter` / `Ctrl+l` open, `Ctrl+f` or
-  `Esc` close (`@claude_fzf_options`). Opening an agent keeps the plugin's
-  behaviour: it switches to the window where `u` was first pressed.
-- `prefix + d` cannot close the picker. That popup runs fzf directly, not a
-  nested tmux client like `u`, so tmux never sees the prefix there.
-- `prefix + o` inside the popup closes it and opens yazi in the outer client,
-  because a popup does not pass images through and every preview shows a stale
-  one. `prefix + o` from yazi goes back and reopens the popup, unless Claude
-  has exited. This calls the plugin's `scripts/launch.sh`, so a plugin update
-  that moves it breaks only the reopen (a message says to use `prefix + u`).
+The dashboard runs only while its popup is open. The workmux sidebar
+(`workmux sidebar`) is not bound: while on, it adds tmux hooks on window and
+session switches, polls every 2 seconds and runs one process per window.
 
 `Y` sets `CLAUDE_CONFIG_DIR` in tmux's global environment (`~/.claude-work`
 for work, unset for personal, same as `cl`) and shows a message. The status bar
 shows `claude:<account>`. Work is the default when tmux starts. `cl` (personal)
-and `clw` (work) ignore the toggle and always open their own account.
+and `clw` (work) ignore the toggle and always open their own account. Windows
+opened before a switch keep their account.
 
 Known limits:
 
-- The picker lists only the active account's agents.
-- Popups are per directory, not per account: after switching, `u` in a
-  directory that already has a popup reopens the old account's Claude.
-- Panes and popups opened before a switch keep their account.
+- The status icon needs the workmux hooks in that account's Claude
+  `settings.json` (`~/.claude-work` and `~/.claude`). Each hook call costs
+  about 0.2 s, and Claude waits for it on every prompt, tool call and stop.
+- workmux replaced tmux-claude-hatch. Its old `claude-<hash>` sessions
+  keep running until killed, and `tmux/yazi-session.sh` still carries its
+  unused popup-return code (todo: `todos/tmux/yazi-hatch-leftover.md`).
 
 Testing notes (isolated server, `tmux -L test`):
 
 - A client started inside a test pane needs `env -u TMUX`, or tmux refuses to
   nest and exits at once, which looks like a successful detach.
 - With `TMUX` unset, a script's plain `tmux` calls go to the live server. Put
-  a wrapper first in `PATH` that runs `tmux -L test "$@"`.
+  a wrapper first in `PATH` that runs `tmux -L test "$@"`. workmux follows
+  `TMUX` too: running `workmux set-window-status` in a live pane changes that
+  live window.
 - The prefix is `C-Space`, not `C-b`, when the test server loads this config.
 - Send keys to the pane running the test client (`send-keys -t <outer>`), so
   they go through the client's key tables like a real key press.
@@ -474,7 +490,8 @@ Testing notes (isolated server, `tmux -L test`):
 ### Status bar
 
 Plain text, no powerline pills: session name on the left, the Claude account,
-clock and date on the right, windows as `<index>:<name>`. The background is `default` rather than a
+clock and date on the right, windows as `<index>:<name>` (plus a workmux
+status icon on agent windows). The background is `default` rather than a
 hex colour so Ghostty's opacity and blur show through. Colours are tokyonight
 blue `#7aa2f7` for the accent, `#565f89` for dim text, `#c0caf5` for the
 default foreground. `tmux/COLORS.md` records every colour tried, why the

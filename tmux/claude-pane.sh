@@ -6,10 +6,9 @@
 #
 # Hide moves the pane into its own detached session, claude-pane-<pane number>,
 # so Claude keeps running while it is out of sight. The claude- prefix keeps
-# that session out of the session pickers (list-sessions.sh) and lets the
-# tmux-claude-hatch picker (prefix + i) find it. The session is sized like the
-# pane, so Claude sees no resize while hidden. Show moves the pane back, and the
-# empty session closes on its own.
+# that session out of the session pickers (list-sessions.sh). The session is
+# sized like the pane, so Claude sees no resize while hidden. Show moves the
+# pane back, and the empty session closes on its own.
 #
 # When the pane leaves the window (Claude exits, kill-pane, hide, or the pane is
 # moved), the layout saved here is restored, so the other panes get their old
@@ -96,10 +95,11 @@ hide)
   # starts with a placeholder window (the lowest index, ^), closed once Claude's
   # pane has moved in. break-pane gives the new window the old window's size, so
   # it is resized back to the pane's. resize-window forces window-size to
-  # manual, which would keep it that small in a popup (prefix + i), so the
+  # manual, which would keep it that small for a client that attaches, so the
   # option is unset again: with no client attached the size stays, and a client
-  # that attaches gets the window fitted to it. @claude_origin lets the hatch
-  # picker and bell forwarding find the window the pane came from. Focus goes
+  # that attaches gets the window fitted to it. @claude_origin lets the
+  # window-unlinked hook in .tmux.conf find the window the pane came from, to
+  # end this session when that window closes. Focus goes
   # where the restore hook puts it, as when Claude exits: the pane that was
   # active when Claude came in, or tmux's own pick if panes were added or
   # closed since.

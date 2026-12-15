@@ -1,0 +1,38 @@
+# workmux global config, linked to ~/.config/workmux/config.yaml (see the
+# README Setup block). A repo can override it with its own .workmux.yaml.
+# All options: `workmux config reference`.
+
+# Nerd Font icons, as in workmux's own demo, including a branch icon as the
+# window name prefix instead of "wm-". Ghostty draws them with its built-in
+# Symbols Nerd Font. Set here so workmux never asks on first run (it would write
+# the answer into this file).
+nerdfont: true
+
+# Each worktree window: nvim on the left with focus, Claude on the right at 35%
+# of the width, the same split as the Claude pane (Cmd+Ctrl+L). Claude takes
+# its account from CLAUDE_CONFIG_DIR in tmux's environment (prefix + Y).
+panes:
+  - command: nvim
+    focus: true
+  - command: claude
+    split: horizontal
+    percentage: 35
+
+# The status icon is part of window-status-format in tmux/.tmux.conf. Without
+# this, workmux writes its own copy of that format onto each agent window,
+# which drops the colours and ignores later changes to the global format.
+status_format: false
+
+# .env files are gitignored, so a new worktree has none. Copy them in so the
+# app runs there; copies, not links, so a worktree can change its own.
+files:
+  copy:
+    - .env*
+
+# Dashboard (prefix + i): preview at 50% of the popup instead of the default
+# 60%, so less agent output fills the popup. - and + resize it, but also
+# save the size in ~/.local/state/workmux/settings.json, which then overrides
+# this value until its "preview_size" is set back to null.
+dashboard:
+  preview_size: 50
+theme: teal-drift
