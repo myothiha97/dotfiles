@@ -451,7 +451,8 @@ Changes on top of the plugin:
 
 `Y` sets `CLAUDE_CONFIG_DIR` in tmux's global environment (`~/.claude-work`
 for work, unset for personal, same as `cl`) and shows a message. The status bar
-shows `claude:<account>`. Work is the default when tmux starts.
+shows `claude:<account>`. Work is the default when tmux starts. `cl` (personal)
+and `clw` (work) ignore the toggle and always open their own account.
 
 Known limits:
 

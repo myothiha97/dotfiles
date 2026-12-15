@@ -101,7 +101,9 @@ alias pn='pnpm'
 alias lgit='lazygit'
 alias g="git"
 alias lg="lazygit"
-alias cl="claude" # cl = alias for claude code
+# cl = Claude Code on the personal account, always. Unsets CLAUDE_CONFIG_DIR,
+# which a pane inherits from tmux's work/personal toggle (prefix + Y).
+alias cl='env -u CLAUDE_CONFIG_DIR claude'
 alias tm="tmux"
 alias tx="tmux"
 # yazi: `f` cds to where you quit (plain `yazi` does not). `q` quits and cds,
