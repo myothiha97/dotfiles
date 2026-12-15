@@ -18,6 +18,7 @@ first idea arrives. Two folders are not apps:
 | [`lazygit/`](#lazygit) | lazygit config and its diff pager                   |
 | [`skhd/`](#skhd)       | global hotkeys (skhd) and the yabai calls they make |
 | [`tmux/`](#tmux)       | tmux config and its scripts                         |
+| [`workmux/`](#workmux) | workmux config, dashboard and worktree windows      |
 | [`typora/`](#typora)   | Typora themes                                       |
 | [`yazi/`](#yazi)       | yazi file manager config and openers                |
 | [`zsh/`](#zsh)         | zsh config, completion, prompt                      |
@@ -78,6 +79,8 @@ To add an idea: create one file in the matching folder, add its row below
 | [`claude-hatch-key-rotation.md`](tmux/claude-hatch-key-rotation.md) | rotate prefix + y/u/i: popup to u, picker to i, display-message to y; made by choice on request | done |
 | [`yazi-return-missing-pane.md`](tmux/yazi-return-missing-pane.md) | prefix + o from yazi does nothing if the remembered pane is gone: tmux 3.8 `display-message -p -t` exits 0 on a missing pane | open |
 | [`keyboard-scroll-no-prefix.md`](tmux/keyboard-scroll-no-prefix.md) | Shift+PageUp enters copy mode and scrolls without the prefix; made by choice on request; Ghostty's shift+page_up default not tested | done |
+| [`workmux-agent-overview.md`](tmux/workmux-agent-overview.md) | workmux replaces tmux-claude-hatch: worktree per agent, prefix + i dashboard popup, status icon in window list; made by choice on request | done |
+| [`yazi-hatch-leftover.md`](tmux/yazi-hatch-leftover.md) | yazi-session.sh keeps unused tmux-claude-hatch popup-return code after the workmux switch; delete it and retest prefix + o | open |
 | [`copy-mode-on-semicolon.md`](tmux/copy-mode-on-semicolon.md) | prefix + ; toggles copy mode; prefix + [ / ] run last-pane; paste-buffer dropped; made by choice on request | done |
 | [`claude-pane-toggle.md`](tmux/claude-pane-toggle.md) | Cmd+Ctrl+L hides the Claude pane (break-pane to a hidden session) and shows it again with Claude still running; made by choice on request | done |
 | [`launchd-tmux-server.md`](tmux/launchd-tmux-server.md) | start the tmux server from a LaunchAgent so Ghostty quits cleanly and "Stop Running in Background" cannot kill tmux | open |
@@ -87,6 +90,16 @@ To add an idea: create one file in the matching folder, add its row below
 | file | hook | status |
 | ---- | ---- | ------ |
 | [`outline-pointer-cursor.md`](typora/outline-pointer-cursor.md) | hand cursor on outline items; Typora sets it already, cause unknown | open |
+
+## workmux
+
+| file | hook | status |
+| ---- | ---- | ------ |
+| [`dashboard-preview-toggle.md`](workmux/dashboard-preview-toggle.md) | one key to hide/show the dashboard preview; 0.1.288 only resizes it (`-`/`+`) | open |
+| [`diff-view-file-jump.md`](workmux/diff-view-file-jump.md) | lazygit-style next/previous file keys in the dashboard diff view; today mouse click only | open |
+| [`claude-pane-toggle.md`](workmux/claude-pane-toggle.md) | Cmd+Ctrl+L hides/shows the Claude pane of a workmux window too; today `prefix + z` on nvim | open |
+| [`copy-local-claude-rules.md`](workmux/copy-local-claude-rules.md) | copy gitignored `CLAUDE.md` / `.claude/` into new worktrees so their Claude sees repo rules | open |
+| [`sidebar.md`](workmux/sidebar.md) | `workmux sidebar` agent column; deferred for its tmux hooks and 2 s polling; measure first | open |
 
 ## yazi
 
