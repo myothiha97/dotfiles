@@ -30,7 +30,9 @@ files:
     - .env*
 
 # Dashboard (prefix + i): preview at 50% of the popup instead of the default
-# 60%, so less agent output fills the popup. - and + still resize it.
+# 60%, so less agent output fills the popup. - and + resize it, but also
+# save the size in ~/.local/state/workmux/settings.json, which then overrides
+# this value until its "preview_size" is set back to null.
 dashboard:
   preview_size: 50
 theme: teal-drift
