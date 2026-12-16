@@ -472,8 +472,7 @@ Known limits:
   `settings.json` (`~/.claude-work` and `~/.claude`). Each hook call costs
   about 0.2 s, and Claude waits for it on every prompt, tool call and stop.
 - workmux replaced tmux-claude-hatch. Its old `claude-<hash>` sessions
-  keep running until killed, and `tmux/yazi-session.sh` still carries its
-  unused popup-return code (todo: `todos/tmux/yazi-hatch-leftover.md`).
+  keep running until killed.
 
 Testing notes (isolated server, `tmux -L test`):
 
