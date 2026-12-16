@@ -27,7 +27,10 @@ target="=$session:$window"
 if [ "$current_session" = "$session" ] && [ "$current_window" = "$window" ]; then
   back=$(tmux show-options -gqv @yazi-return)
 
-  if [ -n "$back" ] && tmux display-message -p -t "$back" '' >/dev/null 2>&1; then
+  # display-message succeeds even for a closed pane, printing an empty format,
+  # so compare the id it prints to tell whether the pane still exists.
+  if [ -n "$back" ] &&
+    [ "$(tmux display-message -p -t "$back" '#{pane_id}' 2>/dev/null)" = "$back" ]; then
     tmux select-window -t "$back"
     tmux select-pane -t "$back"
     tmux switch-client -c "$client" -t "$back"
