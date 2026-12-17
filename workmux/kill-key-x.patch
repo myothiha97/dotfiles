@@ -1,0 +1,138 @@
+diff --git a/src/command/dashboard/actions.rs b/src/command/dashboard/actions.rs
+index 8f3f2ed..6f6e46e 100644
+--- a/src/command/dashboard/actions.rs
++++ b/src/command/dashboard/actions.rs
+@@ -39,6 +39,8 @@ pub enum Action {
+     SendCommitDashboard,
+     TriggerMergeDashboard,
+     KillSelected,
++    /// Kill without the confirm prompt (X).
++    KillSelectedNow,
+ 
+     // Input mode
+     SendKey(String),
+@@ -110,6 +112,7 @@ pub fn apply_action(app: &mut App, action: Action) -> bool {
+             | Action::SendCommitDashboard
+             | Action::TriggerMergeDashboard
+             | Action::KillSelected
++            | Action::KillSelectedNow
+     ) && app.active_tab == DashboardTab::Agents
+         && let Some(remote) = app.selected_detached()
+     {
+@@ -229,6 +232,10 @@ pub fn apply_action(app: &mut App, action: Action) -> bool {
+             app.kill_selected();
+             false
+         }
++        Action::KillSelectedNow => {
++            app.kill_selected_now();
++            false
++        }
+         Action::OpenRemoteGuide => {
+             app.open_remote_guide();
+             false
+@@ -563,7 +570,7 @@ fn palette_commands(ctx: Context, app: &App) -> Vec<PaletteCommand> {
+                 },
+                 PaletteCommand {
+                     label: "Kill agent",
+-                    key_hint: "X",
++                    key_hint: "x",
+                     action: Action::KillSelected,
+                 },
+                 PaletteCommand {
+diff --git a/src/command/dashboard/app/agents.rs b/src/command/dashboard/app/agents.rs
+index 3184ba1..50f08e6 100644
+--- a/src/command/dashboard/app/agents.rs
++++ b/src/command/dashboard/app/agents.rs
+@@ -430,12 +430,18 @@ impl App {
+         if let Some(selected) = self.table_state.selected()
+             && let Some(agent) = self.agents.get(selected)
+         {
+-            if agent.status == Some(AgentStatus::Working) {
+-                // Show confirmation popup
+-                self.pending_kill_pane_id = Some(agent.pane_id.clone());
+-            } else {
+-                self.do_kill(&agent.pane_id.clone());
+-            }
++            // Always confirm, not only for working agents: `x` is easy to
++            // hit, and a kill closes the agent's pane.
++            self.pending_kill_pane_id = Some(agent.pane_id.clone());
++        }
++    }
++
++    /// Kill the selected agent at once, without the confirm prompt (X).
++    pub fn kill_selected_now(&mut self) {
++        if let Some(selected) = self.table_state.selected()
++            && let Some(agent) = self.agents.get(selected)
++        {
++            self.do_kill(&agent.pane_id.clone());
+         }
+     }
+ 
+diff --git a/src/command/dashboard/keymap.rs b/src/command/dashboard/keymap.rs
+index aec2a1a..f808548 100644
+--- a/src/command/dashboard/keymap.rs
++++ b/src/command/dashboard/keymap.rs
+@@ -70,8 +70,10 @@ fn dashboard_normal_key(key: KeyEvent) -> Option<Action> {
+         KeyCode::Char('b') => Some(Action::ShowBaseBranchPicker),
+         // Act only while the remote servers footer tip is on screen.
+         KeyCode::Char('g') => Some(Action::OpenRemoteGuide),
+-        KeyCode::Char('x') => Some(Action::DismissRemoteTip),
+-        KeyCode::Char('X') => Some(Action::KillSelected),
++        // `x` kills after the y confirm, X kills at once. The remote servers
++        // tip `x` used to hide is still hidden by a click.
++        KeyCode::Char('x') => Some(Action::KillSelected),
++        KeyCode::Char('X') => Some(Action::KillSelectedNow),
+         KeyCode::Char('r') => Some(Action::RemoveSelectedWorktree),
+         KeyCode::Char('R') => Some(Action::StartSweep),
+         KeyCode::Char(':') => Some(Action::ShowCommandPalette),
+@@ -229,7 +231,8 @@ pub fn help_rows(ctx: Context, exit_key: InputExitKey) -> Vec<(String, &'static
+             ("b", "Change base branch"),
+             ("o", "Open PR in browser"),
+             ("O", "Open PR checks in browser"),
+-            ("X", "Kill agent"),
++            ("x", "Kill agent (asks first)"),
++            ("X", "Kill agent now"),
+             ("r", "Remove worktree"),
+             ("R", "Sweep cleanup"),
+             ("/", "Filter agents"),
+@@ -317,11 +320,11 @@ mod tests {
+             dashboard_normal_key(key('g')),
+             Some(Action::OpenRemoteGuide)
+         );
++        assert_eq!(dashboard_normal_key(key('x')), Some(Action::KillSelected));
+         assert_eq!(
+-            dashboard_normal_key(key('x')),
+-            Some(Action::DismissRemoteTip)
++            dashboard_normal_key(key('X')),
++            Some(Action::KillSelectedNow)
+         );
+-        assert_eq!(dashboard_normal_key(key('X')), Some(Action::KillSelected));
+         assert_eq!(worktree_normal_key(key('g')), None);
+         assert_eq!(worktree_normal_key(key('x')), None);
+     }
+diff --git a/src/command/dashboard/mouse.rs b/src/command/dashboard/mouse.rs
+index 8db257a..45446e7 100644
+--- a/src/command/dashboard/mouse.rs
++++ b/src/command/dashboard/mouse.rs
+@@ -194,7 +194,7 @@ fn agent_context_commands() -> Vec<PaletteCommand> {
+         },
+         PaletteCommand {
+             label: "Kill agent",
+-            key_hint: "X",
++            key_hint: "x",
+             action: Action::KillSelected,
+         },
+     ]
+diff --git a/src/command/dashboard/ui/help.rs b/src/command/dashboard/ui/help.rs
+index 49e3de4..1c61e87 100644
+--- a/src/command/dashboard/ui/help.rs
++++ b/src/command/dashboard/ui/help.rs
+@@ -37,7 +37,7 @@ pub fn render_confirm_kill(f: &mut Frame, app: &App) {
+     let area = centered_rect(f.area(), 34, 3);
+     let block = popup_block(None, palette);
+     let text = Line::from(vec![
+-        Span::styled(" Kill working agent? ", Style::default().fg(palette.text)),
++        Span::styled(" Kill agent? ", Style::default().fg(palette.text)),
+         Span::styled(
+             "y",
+             Style::default()

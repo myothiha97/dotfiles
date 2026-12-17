@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Builds ~/.local/bin/workmux-jumpkeys: the same workmux version Homebrew has,
-# with every *.patch here applied. jump-keys.patch: `l` and Ctrl+l jump to the
-# selected agent like Enter. select-current-agent.patch: the dashboard opens on
-# the agent you are on instead of row 1. Homebrew's own workmux is not touched.
+# with every *.patch here applied, in name order. Each patch is one change and
+# also applies alone, so deleting a file drops just that change:
+#   jump-keys.patch             `l` and Ctrl+l jump to the agent like Enter
+#   kill-key-x.patch            `x` kills after a y/n confirm (any agent), X kills
+#                               at once
+#   prefix-closes-popup.patch   prefix + i closes the dashboard, other prefix
+#                               keys do nothing inside it
+#   select-current-agent.patch  opens on the agent you are on, not row 1
+# Homebrew's own workmux is not touched.
 #
 # Run again after `brew upgrade workmux`. Until then prefix + i opens the plain
 # dashboard (see dashboard.sh). Needs Rust (`brew install rust`); a build takes
