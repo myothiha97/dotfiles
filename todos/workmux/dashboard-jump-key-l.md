@@ -9,3 +9,17 @@ break clear-screen and pane moves, so it is not an option.
 
 Ideas: check newer releases for configurable keys; ask upstream for
 vim-style `l` to jump (it already has `j`/`k`).
+
+## 2026-12-17: built as a patched dashboard
+
+On branch `feat/workmux-jump-keys`: `workmux/jump-keys.patch` (adds `l` /
+`Ctrl+l` to both dashboard tabs, help rows, one unit test),
+`workmux/build-jumpkeys.sh`, `workmux/dashboard.sh`, and `prefix + i` pointed
+at the latter. See README, "workmux (parallel agents)".
+
+Tested on an isolated server with a real client and fake `claude` panes: `l`,
+`C-l`, `j l` and `Enter` jump; `h` and `l` typed in filter mode do not; a stale
+build falls back to the plain dashboard and shows the rebuild message. The
+unit test fails against the unpatched keymap (negative control).
+
+Left: send the patch upstream (raine/workmux) so the local build can go.
