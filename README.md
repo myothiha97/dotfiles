@@ -452,9 +452,19 @@ files. Config: `workmux/config.yaml`.
 
 | Keys after prefix | Action |
 | --- | --- |
-| `i` | Dashboard popup: every agent with status, diff and a live preview. `Enter` go to it, `d` diff, `Tab` worktrees view, `q` close |
+| `i` | Dashboard popup: every agent with status, diff and a live preview. `Enter`, `l` or `C-l` go to it, `d` diff, `Tab` worktrees view, `q` close |
 | `y` | `display-message` (tmux's default `i`, moved to make room) |
 | `Y` | Switch the Claude account between work and personal |
+
+`l` and `C-l` come from a patched build, because workmux has no setting for
+dashboard keys. `workmux/build-jumpkeys.sh` builds Homebrew's workmux version
+with `workmux/jump-keys.patch` into `~/.local/bin/workmux-jumpkeys` (needs
+`brew install rust`, a few minutes). Homebrew's `workmux` is untouched and
+everything else keeps using it. `prefix + i` runs `workmux/dashboard.sh`, which
+opens the patched dashboard only when its version matches Homebrew's. After
+`brew upgrade workmux` it opens the plain dashboard (`Enter` only) and says to
+rerun the build script. If the script's patch step fails, upstream changed the
+keymap: update the patch, or drop all three files if upstream added the keys.
 
 The dashboard runs only while its popup is open. The workmux sidebar
 (`workmux sidebar`) is not bound: while on, it adds tmux hooks on window and
