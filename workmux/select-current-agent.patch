@@ -1,0 +1,110 @@
+diff --git a/src/command/dashboard/app/agents.rs b/src/command/dashboard/app/agents.rs
+index bcc7cb7..3184ba1 100644
+--- a/src/command/dashboard/app/agents.rs
++++ b/src/command/dashboard/app/agents.rs
+@@ -745,9 +745,64 @@ fn open_url(url: &str) -> std::io::Result<()> {
+     std::process::Command::new(cmd).arg(url).spawn().map(|_| ())
+ }
+ 
++/// Row to select when the dashboard opens: the agent in the pane the user is
++/// on, else the first agent in their window, else the first row.
++pub(super) fn initial_agent_index(
++    agents: &[AgentPane],
++    active_pane: Option<&str>,
++    active_window: Option<&str>,
++) -> usize {
++    active_pane
++        .and_then(|pane| agents.iter().position(|a| a.pane_id == pane))
++        .or_else(|| {
++            active_window
++                .filter(|window| !window.is_empty())
++                .and_then(|window| agents.iter().position(|a| a.window_id == window))
++        })
++        .unwrap_or(0)
++}
++
+ #[cfg(test)]
+ mod tests {
+-    use super::should_close_after_jump;
++    use super::{initial_agent_index, should_close_after_jump};
++    use crate::multiplexer::AgentPane;
++    use std::path::PathBuf;
++
++    fn agent(pane_id: &str, window_id: &str) -> AgentPane {
++        AgentPane {
++            session: "s".into(),
++            window_name: "w".into(),
++            pane_id: pane_id.into(),
++            window_id: window_id.into(),
++            window_index: None,
++            path: PathBuf::new(),
++            pane_title: None,
++            status: None,
++            status_ts: None,
++            activity_ts: None,
++            updated_ts: None,
++            window_cmd: None,
++            agent_command: None,
++            agent_kind: None,
++            prompt: None,
++            remote: None,
++        }
++    }
++
++    #[test]
++    fn opens_on_the_agent_the_user_is_on() {
++        let agents = [agent("%1", "@1"), agent("%2", "@2"), agent("%3", "@2")];
++        // Exact pane wins.
++        assert_eq!(initial_agent_index(&agents, Some("%3"), Some("@2")), 2);
++        // Another pane in an agent's window (e.g. nvim beside claude).
++        assert_eq!(initial_agent_index(&agents, Some("%9"), Some("@2")), 1);
++        // Not on any agent: first row, as before.
++        assert_eq!(initial_agent_index(&agents, Some("%9"), Some("@9")), 0);
++        assert_eq!(initial_agent_index(&agents, None, None), 0);
++        // Unresolved window ids never match.
++        let unresolved = [agent("%1", ""), agent("%2", "")];
++        assert_eq!(initial_agent_index(&unresolved, Some("%9"), Some("")), 0);
++    }
+ 
+     #[test]
+     fn jump_closes_only_when_config_and_multiplexer_allow_it() {
+diff --git a/src/command/dashboard/app/mod.rs b/src/command/dashboard/app/mod.rs
+index 2063168..7a0440a 100644
+--- a/src/command/dashboard/app/mod.rs
++++ b/src/command/dashboard/app/mod.rs
+@@ -197,6 +197,16 @@ impl App {
+         // query avoid repeating it during startup.
+         let initial_snapshot = mux.get_all_live_pane_info_with_boot_id(false).ok();
+ 
++        // The pane the user was on when the dashboard opened (in a popup, the
++        // client's active pane) and its window, to start on that agent.
++        let active_pane = mux.active_pane_id();
++        let active_window = initial_snapshot.as_ref().and_then(|(live_panes, _)| {
++            active_pane
++                .as_ref()
++                .and_then(|pane| live_panes.get(pane))
++                .and_then(|info| info.window_id.clone())
++        });
++
+         // Get the active pane's directory to indicate the active worktree.
+         // Try multiplexer first (handles popup case), fall back to current_dir.
+         let current_worktree = match &initial_snapshot {
+@@ -333,10 +343,15 @@ impl App {
+ 
+         app.refresh_with_snapshot(initial_snapshot);
+ 
+-        // Select first item if available
++        // Select the agent the user is on, else the first item
+         if !app.agents.is_empty() {
+-            app.table_state.select(Some(0));
+-            app.selected_pane_id = app.agents.first().map(|a| a.pane_id.clone());
++            let idx = agents::initial_agent_index(
++                &app.agents,
++                active_pane.as_deref(),
++                active_window.as_deref(),
++            );
++            app.table_state.select(Some(idx));
++            app.selected_pane_id = Some(app.agents[idx].pane_id.clone());
+         }
+ 
+         // Initial preview fetch
