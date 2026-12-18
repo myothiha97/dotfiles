@@ -22,4 +22,5 @@ Tested on an isolated server with a real client and fake `claude` panes: `l`,
 build falls back to the plain dashboard and shows the rebuild message. The
 unit test fails against the unpatched keymap (negative control).
 
-Left: send the patch upstream (raine/workmux) so the local build can go.
+Kept local, no upstream PR: `l` / `C-l` are a personal preference, not a
+general need (decided 2026-12-17). Left: merge PR #21, then mark this done.
