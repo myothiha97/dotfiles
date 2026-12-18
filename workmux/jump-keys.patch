@@ -1,0 +1,60 @@
+diff --git a/src/command/dashboard/keymap.rs b/src/command/dashboard/keymap.rs
+index f87d9e3..aec2a1a 100644
+--- a/src/command/dashboard/keymap.rs
++++ b/src/command/dashboard/keymap.rs
+@@ -43,7 +43,8 @@ fn dashboard_normal_key(key: KeyEvent) -> Option<Action> {
+         }
+         KeyCode::Char('j') | KeyCode::Down => Some(Action::Next),
+         KeyCode::Char('k') | KeyCode::Up => Some(Action::Previous),
+-        KeyCode::Enter => Some(Action::JumpToSelected),
++        // `l` and Ctrl+l jump too, vim-style next to j/k.
++        KeyCode::Enter | KeyCode::Char('l') => Some(Action::JumpToSelected),
+         KeyCode::Tab => Some(Action::SwitchTab),
+         KeyCode::Backspace => Some(Action::JumpToLast),
+         KeyCode::Char('p') => Some(Action::PeekSelected),
+@@ -104,7 +105,7 @@ fn worktree_normal_key(key: KeyEvent) -> Option<Action> {
+         KeyCode::Char('p') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+             Some(Action::WorktreePrevious)
+         }
+-        KeyCode::Enter => Some(Action::JumpToSelectedWorktree),
++        KeyCode::Enter | KeyCode::Char('l') => Some(Action::JumpToSelectedWorktree),
+         KeyCode::Char('o') => Some(Action::OpenPr),
+         KeyCode::Char('O') => Some(Action::OpenPrChecks),
+         KeyCode::Char('r') => Some(Action::RemoveSelectedWorktree),
+@@ -212,7 +213,7 @@ pub fn help_rows(ctx: Context, exit_key: InputExitKey) -> Vec<(String, &'static
+             ("?", "Show help"),
+             ("q", "Quit"),
+             ("j/k/C-n/C-p", "Navigate up/down"),
+-            ("Enter", "Jump to agent"),
++            ("Enter/l/C-l", "Jump to agent"),
+             ("Tab", "Switch view"),
+             ("Bksp", "Last agent"),
+             ("p", "Peek agent (keep popup)"),
+@@ -246,7 +247,7 @@ pub fn help_rows(ctx: Context, exit_key: InputExitKey) -> Vec<(String, &'static
+             ("?", "Show help"),
+             ("q", "Quit"),
+             ("j/k/C-n/C-p", "Navigate up/down"),
+-            ("Enter", "Jump to worktree"),
++            ("Enter/l/C-l", "Jump to worktree"),
+             ("Tab", "Switch to agents"),
+             ("o", "Open PR in browser"),
+             ("O", "Open PR checks in browser"),
+@@ -382,6 +383,18 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn l_and_ctrl_l_jump_like_enter() {
++        for modifiers in [KeyModifiers::NONE, KeyModifiers::CONTROL] {
++            let l = KeyEvent::new(KeyCode::Char('l'), modifiers);
++            assert_eq!(dashboard_normal_key(l), Some(Action::JumpToSelected));
++            assert_eq!(
++                worktree_normal_key(l),
++                Some(Action::JumpToSelectedWorktree)
++            );
++        }
++    }
++
+     #[test]
+     fn test_each_context_has_help_rows() {
+         assert!(!help_rows(Context::DashboardNormal, InputExitKey::default()).is_empty());

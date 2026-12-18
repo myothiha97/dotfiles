@@ -1,0 +1,93 @@
+diff --git a/src/command/dashboard/mod.rs b/src/command/dashboard/mod.rs
+index d3f0863..c9724e9 100644
+--- a/src/command/dashboard/mod.rs
++++ b/src/command/dashboard/mod.rs
+@@ -51,6 +51,7 @@ use crossterm::{
+ };
+ use ratatui::backend::CrosstermBackend;
+ use std::io;
++use std::sync::atomic::{AtomicBool, Ordering};
+ use std::sync::mpsc;
+ use std::time::Duration;
+ 
+@@ -294,6 +295,32 @@ fn handle_event(app: &mut App, event: AppEvent, last_preview_refresh: &mut std::
+     }
+ }
+ 
++/// Set after the tmux prefix (Ctrl+Space) reaches the dashboard.
++static TMUX_PREFIX_PENDING: AtomicBool = AtomicBool::new(false);
++
++/// Ctrl+Space, the tmux prefix in this setup.
++fn is_tmux_prefix(key: &crossterm::event::KeyEvent) -> bool {
++    key.code == crossterm::event::KeyCode::Char(' ')
++        && key.modifiers == crossterm::event::KeyModifiers::CONTROL
++}
++
++/// tmux sends keys to an open popup without checking its own bindings, so
++/// prefix + <key> arrives here as Ctrl+Space then <key>. The pair is its own
++/// layer: prefix + i (the key that opens the dashboard) closes it, and any
++/// other prefix + <key> does nothing, so tmux muscle memory such as prefix + x
++/// never runs a dashboard key. Returns None for keys outside that layer,
++/// Some(true) to close, Some(false) to swallow the key.
++fn tmux_prefix_closes(key: &crossterm::event::KeyEvent, pending: &AtomicBool) -> Option<bool> {
++    let prefix = is_tmux_prefix(key);
++    let was_pending = pending.swap(prefix, Ordering::Relaxed);
++    if prefix {
++        return Some(false);
++    }
++    was_pending.then(|| {
++        key.code == crossterm::event::KeyCode::Char('i') && key.modifiers.is_empty()
++    })
++}
++
+ /// Handle a crossterm terminal event (key press, mouse scroll, etc.)
+ fn handle_terminal_event(
+     app: &mut App,
+@@ -337,6 +364,18 @@ fn handle_terminal_event(
+         return;
+     }
+ 
++    // The tmux prefix layer comes first, in every mode and dialog: prefix + i
++    // closes the dashboard (so the popup key toggles it), other prefix keys do
++    // nothing. Ctrl+Space itself is never sent to an agent or typed.
++    match tmux_prefix_closes(&key, &TMUX_PREFIX_PENDING) {
++        Some(true) => {
++            app.should_quit = true;
++            return;
++        }
++        Some(false) => return,
++        None => {}
++    }
++
+     // Help overlay handling - close on any key if open
+     if app.show_help {
+         app.show_help = false;
+@@ -634,7 +673,27 @@ fn handle_terminal_event(
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::{enter_terminal, leave_terminal, next_timeout};
++    use super::{enter_terminal, leave_terminal, next_timeout, tmux_prefix_closes};
++    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
++    use std::sync::atomic::AtomicBool;
++
++    #[test]
++    fn tmux_prefix_then_i_closes() {
++        let prefix = KeyEvent::new(KeyCode::Char(' '), KeyModifiers::CONTROL);
++        let i = KeyEvent::new(KeyCode::Char('i'), KeyModifiers::NONE);
++        let j = KeyEvent::new(KeyCode::Char('j'), KeyModifiers::NONE);
++        let pending = AtomicBool::new(false);
++        // Plain `i` is left alone (input mode).
++        assert_eq!(tmux_prefix_closes(&i, &pending), None);
++        // prefix is consumed, then `i` closes.
++        assert_eq!(tmux_prefix_closes(&prefix, &pending), Some(false));
++        assert_eq!(tmux_prefix_closes(&i, &pending), Some(true));
++        // prefix then another key: swallowed (no dashboard action), and a
++        // later `i` is plain again.
++        assert_eq!(tmux_prefix_closes(&prefix, &pending), Some(false));
++        assert_eq!(tmux_prefix_closes(&j, &pending), Some(false));
++        assert_eq!(tmux_prefix_closes(&i, &pending), None);
++    }
+     use std::time::Duration;
+ 
+     #[test]

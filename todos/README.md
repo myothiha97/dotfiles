@@ -98,7 +98,7 @@ To add an idea: create one file in the matching folder, add its row below
 | [`dashboard-preview-toggle.md`](workmux/dashboard-preview-toggle.md) | one key to hide/show the dashboard preview; 0.1.288 only resizes it (`-`/`+`) | open |
 | [`diff-view-file-jump.md`](workmux/diff-view-file-jump.md) | lazygit-style next/previous file keys in the dashboard diff view; today mouse click only | open |
 | [`claude-pane-toggle.md`](workmux/claude-pane-toggle.md) | Cmd+Ctrl+L hides/shows the Claude pane of a workmux window (zoom), never opens a second Claude there; made by choice on request | done |
-| [`dashboard-jump-key-l.md`](workmux/dashboard-jump-key-l.md) | `l` / `Ctrl+l` as extra jump-to-agent keys; dashboard keys are not remappable in 0.1.288 | open |
+| [`dashboard-jump-key-l.md`](workmux/dashboard-jump-key-l.md) | `l` / `Ctrl+l` as extra jump-to-agent keys; built as a patched dashboard in PR #21, kept local (personal preference) | open |
 | [`copy-local-claude-rules.md`](workmux/copy-local-claude-rules.md) | copy gitignored `CLAUDE.md` / `.claude/` into new worktrees so their Claude sees repo rules | open |
 | [`sidebar.md`](workmux/sidebar.md) | `workmux sidebar` agent column; deferred for its tmux hooks and 2 s polling; measure first | open |
 

@@ -452,9 +452,35 @@ files. Config: `workmux/config.yaml`.
 
 | Keys after prefix | Action |
 | --- | --- |
-| `i` | Dashboard popup: every agent with status, diff and a live preview. `Enter` go to it, `d` diff, `Tab` worktrees view, `q` close |
+| `i` | Dashboard popup: every agent with status, diff and a live preview. `Enter`, `l` or `C-l` go to it, `x` kill it (asks y/n), `X` kill it at once, `d` diff, `Tab` worktrees view, `q` or `prefix + i` close |
 | `y` | `display-message` (tmux's default `i`, moved to make room) |
 | `Y` | Switch the Claude account between work and personal |
+
+These come from a patched build, because workmux has no setting for dashboard
+keys. One patch file per change, in `workmux/`:
+
+- `jump-keys.patch`: `l` and `C-l` jump like `Enter`.
+- `kill-key-x.patch`: `x` kills the selected agent after a `y`/`n` confirm, `X`
+  kills it at once. Stock workmux confirmed only for a *working* agent and
+  killed idle or done ones without asking; now `x` (and the palette and
+  right-click "Kill agent") always asks. `x` used to hide the remote servers
+  tip, which a click still does.
+- `prefix-closes-popup.patch`: tmux sends every key to an open popup, so
+  `prefix + i` used to arrive as `Ctrl+Space`, `i` and enter input mode. Now
+  it closes the dashboard, in every mode, and any other `prefix + <key>` does
+  nothing there, so tmux muscle memory never fires a dashboard key. Tied to
+  the `C-Space` prefix.
+- `select-current-agent.patch`: opens on the agent you are on (its pane or its
+  window) instead of row 1; from a non-agent window still row 1.
+
+`workmux/build-jumpkeys.sh` builds Homebrew's workmux version with every
+`workmux/*.patch` into `~/.local/bin/workmux-jumpkeys` (needs
+`brew install rust`, a few minutes). Homebrew's `workmux` is untouched and
+everything else keeps using it. `prefix + i` runs `workmux/dashboard.sh`, which
+opens the patched dashboard only when its version matches Homebrew's. After
+`brew upgrade workmux` it opens the plain dashboard (`Enter` only) and says to
+rerun the build script. If the script's patch step fails, upstream changed that
+code: update the patch, or delete a patch file to drop just that change.
 
 The dashboard runs only while its popup is open. The workmux sidebar
 (`workmux sidebar`) is not bound: while on, it adds tmux hooks on window and
