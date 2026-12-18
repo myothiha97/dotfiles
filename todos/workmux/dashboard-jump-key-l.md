@@ -23,4 +23,4 @@ build falls back to the plain dashboard and shows the rebuild message. The
 unit test fails against the unpatched keymap (negative control).
 
 Kept local, no upstream PR: `l` / `C-l` are a personal preference, not a
-general need (decided 2026-12-17). Left: merge PR #21, then mark this done.
+general need (decided 2026-12-17). Done: PR #21 merged to main 2026-12-18.
