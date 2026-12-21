@@ -12,10 +12,11 @@
 set -euo pipefail
 
 # The -f filter hides the claude-pane-* sessions that hold a hidden Claude pane
-# (claude-pane.sh), so the pickers and shortcuts list only work sessions.
+# (claude-pane.sh) and the popup-* sessions behind the prefix + u popup
+# (popup.sh), so the pickers and shortcuts list only work sessions.
 # workmux opens windows, not sessions (its default window mode), so it never
 # shifts this numbering.
-tmux list-sessions -f '#{!:#{m:claude-*,#{session_name}}}' \
+tmux list-sessions -f '#{!:#{||:#{m:claude-*,#{session_name}},#{m:popup-*,#{session_name}}}}' \
   -F '#{session_created} #{session_name}' \
   | sort -t' ' -k1,1n -k2,2 \
   | cut -d' ' -f2-

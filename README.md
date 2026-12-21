@@ -434,6 +434,46 @@ Known limits, all minor:
 - Outside tmux, Ghostty still sends the key's escape sequence, which a plain
   shell may show as a few stray characters.
 
+### Terminal popup
+
+`prefix + u` shows a floating shell that belongs to the current window, in a
+popup (90% wide and high, rounded border, title ` Agent `, the same look as
+tmux-claude-hatch). Run claude, codex or anything in it. `prefix + u` inside it
+hides it with everything still running; `prefix + u` in the same window shows
+it again. Each window has its own popup, started in the directory of the pane
+where it was first opened.
+
+- The shell lives in a hidden `popup-<window number>` session with its status
+  bar off, and the popup runs a tmux client attached to it (`tmux/popup.sh`).
+  That is why every tmux key works inside it: a popup alone sends all keys to
+  its command and cannot be hidden.
+- An agent started in it is a normal tmux pane, so its workmux hooks list it in
+  the `prefix + i` dashboard. Killing it there (`x`) ends the popup's session,
+  and the next `prefix + u` opens a fresh shell. Exiting the shell does the same.
+- `prefix + i` inside the popup hides it and opens the dashboard on the
+  terminal. A dashboard jump (`Enter`, `l`) to an agent in a popup goes to that
+  popup's window and shows the popup (both run through `popup.sh dashboard`).
+- `prefix + o` inside the popup closes it and shows yazi in the terminal under
+  it (a popup shows stale image previews). `prefix + o` from yazi goes back and
+  reopens the popup.
+- Closing the window ends its popup session (a `window-unlinked` hook).
+  `list-sessions.sh` keeps `popup-*` out of the session pickers.
+- If a step fails, `popup.sh` shows `popup.sh: <command> failed` instead of a
+  popup that just closes.
+
+Test after a tmux upgrade or a change to `popup.sh`, `yazi-session.sh` or the
+`prefix + i` binding:
+`tmux/test-popup.sh` (isolated servers, PASS/FAIL per check, live tmux untouched).
+
+Known limits:
+
+- Keys that switch sessions (`prefix + s`/`f`, `Cmd+0`-`9`, `Cmd+n`/`p`) act on
+  the popup's own client, so the other session shows inside the popup. Hide the
+  popup first.
+- A popup agent's status icon is not in the window list (it is set on the
+  hidden session's window); the dashboard shows it.
+- Cmd+Ctrl+L inside the popup acts on the popup's session, not the window under it.
+
 ### workmux (parallel agents)
 
 [workmux](https://workmux.dev) (`brew install workmux`) runs each agent task in
