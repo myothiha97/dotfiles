@@ -62,11 +62,18 @@ def expand(path: str) -> Path:
     return Path(os.path.expanduser(path))
 
 
-CONFIG = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-STORE = expand(CONFIG["store"])
-AGENTS = CONFIG["agents"]
-RULES = STORE / "AGENTS.md"
-SKILLS = STORE / "skills"
+# Set by load_config(), called from main() so that a missing or broken
+# agents.json is caught like any other error and never breaks a session start.
+STORE = AGENTS = RULES = SKILLS = None
+
+
+def load_config():
+    global STORE, AGENTS, RULES, SKILLS
+    config = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    STORE = expand(config["store"])
+    AGENTS = config["agents"]
+    RULES = STORE / "AGENTS.md"
+    SKILLS = STORE / "skills"
 
 
 def homes(agent):
@@ -108,10 +115,13 @@ def link(target: Path, source: Path, keep: Path = None, merge_dir=False) -> int:
         if not DRY_RUN:
             target.unlink()
     elif target.is_dir() and merge_dir:
-        report(f"merge {target} into {source}, then link")
+        report(f"merge {target} into {source}, then link (kept in {keep})")
         if not DRY_RUN:
             absorb_memory(target, source)
-            shutil.rmtree(target)
+            # Only top-level notes are merged; keeping the whole folder means
+            # anything else in it (subfolders) is never lost.
+            keep.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(target), str(keep))
     elif target.exists():
         report(f"replace {target} (kept in {keep})")
         if not DRY_RUN:
@@ -203,10 +213,13 @@ def link_agent(agent, slugs):
         for name, rel in (agent.get("files") or {}).items():
             changed += link(home / name, STORE / rel, keep_path(home.name, name))
         if agent.get("memory") == "claude":
-            changed += link(home / "memory", STORE / "global", merge_dir=True)
+            changed += link(home / "memory", STORE / "global",
+                            keep_path(home.name, "memory"), merge_dir=True)
             for slug in slugs(home):
                 changed += link(home / "projects" / slug / "memory",
-                                STORE / "projects" / slug, merge_dir=True)
+                                STORE / "projects" / slug,
+                                keep_path(home.name, "projects", slug, "memory"),
+                                merge_dir=True)
     return changed
 
 
@@ -233,6 +246,14 @@ def hook_slug():
 
 
 def main():
+    load_config()
+    if not STORE.is_dir():
+        # Without the store every link would dangle, and memory links would
+        # create empty folders in its place. Change nothing.
+        say(f"no store at {STORE}: nothing linked")
+        if CHECK:
+            sys.exit(1)
+        return
     if BATCH:
         total = sum(link_agent(a, all_slugs) for a in AGENTS)
         if CHECK:

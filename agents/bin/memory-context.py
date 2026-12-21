@@ -34,7 +34,8 @@ def slug(path):
 def read_index(folder):
     """First MAX_LINES lines of folder/MEMORY.md, or None if it has none."""
     try:
-        with open(os.path.join(folder, "MEMORY.md"), encoding="utf-8") as f:
+        with open(os.path.join(folder, "MEMORY.md"), encoding="utf-8",
+                  errors="replace") as f:
             lines = f.read().splitlines()
     except OSError:
         return None
@@ -55,9 +56,10 @@ def git_root(cwd):
     return out.stdout.strip() if out.returncode == 0 else None
 
 
-def project_folder(cwd):
-    """The store folder of the session's project, or None."""
-    candidates = [cwd, git_root(cwd)]
+def project_folder(cwd, given=None):
+    """The store folder of the session's project, or None. `given` is the path
+    before symlinks were resolved, which is what an agent may have slugged."""
+    candidates = [given, cwd, git_root(cwd)]
     parent = os.path.dirname(cwd)
     home = os.path.expanduser("~")
     # Parents up to (not including) home: home's memory is not a project's.
@@ -77,14 +79,15 @@ def main():
         hook = json.load(sys.stdin) if not sys.stdin.isatty() else {}
     except ValueError:
         hook = {}
-    cwd = os.path.realpath(hook.get("cwd") or os.getcwd())
+    given = hook.get("cwd") or os.getcwd()
+    cwd = os.path.realpath(given)
 
     parts = []
     global_folder = os.path.join(STORE, "global")
     index = read_index(global_folder)
     if index:
         parts.append(f"## Global memory ({global_folder}/)\n\n{index}")
-    folder = project_folder(cwd)
+    folder = project_folder(cwd, given)
     index = read_index(folder) if folder else None
     if index:
         parts.append(f"## Project memory ({folder}/)\n\n{index}")
