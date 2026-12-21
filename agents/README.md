@@ -29,7 +29,7 @@ Each agent's own files are links into `~/.agents`:
 | Agent | Rules | Skills | Memory |
 | --- | --- | --- | --- |
 | Claude Code (`~/.claude*`, both accounts) | `CLAUDE.md` -> `AGENTS.md` | one link per skill (its `synced/` stays its own) | its memory folders link to `~/.agents` |
-| Codex (`~/.codex`) | `AGENTS.md` -> `AGENTS.md`; `hooks.json` -> `settings/codex/` | reads `~/.agents/skills` itself | follows the Memory section of `AGENTS.md` |
+| Codex (`~/.codex`) | `AGENTS.md` -> `AGENTS.md`; `hooks.json` -> `settings/codex/` | reads `~/.agents/skills` itself | a SessionStart hook (`bin/memory-context.py`) loads the indexes |
 | opencode (`~/.config/opencode`) | `AGENTS.md` -> `AGENTS.md` | not set up yet | follows `AGENTS.md` |
 
 In each project, `AGENTS.md` is the real rules file and `CLAUDE.md` only says

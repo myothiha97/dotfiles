@@ -36,8 +36,10 @@ replaced by `-`. Example: `/Users/mtkh97/Desktop/projects/ledgerflow` becomes
 ## Memory
 
 - At the start of a session, read `~/.agents/global/MEMORY.md` and, if it exists,
-  the current project's `~/.agents/projects/<slug>/MEMORY.md`. Open only the
-  memory files relevant to the task. Memory can be stale: verify a remembered
+  the current project's `~/.agents/projects/<slug>/MEMORY.md`. Skip this when
+  the indexes are already in your context (Claude Code loads its own, and other
+  agents get them from `~/.agents/bin/memory-context.py` as a SessionStart
+  hook). Open only the memory files relevant to the task. Memory can be stale: verify a remembered
   file, flag or command still exists before relying on it.
 - Save a memory when you learn something lasting that the repo does not already
   record: a user preference, a correction, a decision, project status, or a

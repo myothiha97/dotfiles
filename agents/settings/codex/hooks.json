@@ -7,6 +7,10 @@
           {
             "type": "command",
             "command": "workmux register-agent"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/bin/memory-context.py\""
           }
         ]
       }
