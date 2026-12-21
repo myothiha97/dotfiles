@@ -1,0 +1,35 @@
+{
+  "_doc": "Which AI agent reads what. bin/link-agents.py makes each agent's files links into the shared store, so rules, skills and memory exist once. To add an agent: add an entry here, then run ~/.agents/bin/link-agents.py --all. An agent whose home does not exist yet is skipped, so entries can be added before installing it. Fields: home (folder, may be a glob for several accounts), markers (optional: a matched folder counts only if one of these exists in it, so other tools' folders that match the glob are skipped), rules (file inside home that becomes a link to ~/.agents/AGENTS.md), skills (folder inside home that gets a link per shared skill; null when the agent reads ~/.agents/skills itself), own_skills (folders in that skills dir that belong to the agent and are never shared or moved), memory ('claude' links Claude Code's memory folders to the shared memory; null when the agent follows the memory section of AGENTS.md instead), absorb_skills (move real skill folders an agent created into the shared skills dir), files (other per-agent files: name inside home -> path inside the store, e.g. settings kept in ~/.dotfiles/agents/settings).",
+  "store": "~/.agents",
+  "agents": [
+    {
+      "name": "claude",
+      "home": "~/.claude*",
+      "markers": ["settings.json", "projects"],
+      "rules": "CLAUDE.md",
+      "skills": "skills",
+      "own_skills": ["synced"],
+      "memory": "claude",
+      "absorb_skills": true
+    },
+    {
+      "name": "codex",
+      "home": "~/.codex",
+      "rules": "AGENTS.md",
+      "skills": null,
+      "files": {"hooks.json": "settings/codex/hooks.json"},
+      "memory": null,
+      "absorb_skills": false,
+      "_note": "hooks.json is workmux's status hooks (needs hooks = true under [features] in config.toml). Reads ~/.agents/skills natively (checked 2026-12-21, codex-cli 0.153.4). ~/.codex/skills holds Codex's own bundled skills, which stay there."
+    },
+    {
+      "name": "opencode",
+      "home": "~/.config/opencode",
+      "rules": "AGENTS.md",
+      "skills": null,
+      "memory": null,
+      "absorb_skills": false,
+      "_note": "Skills path not verified yet; rules only."
+    }
+  ]
+}

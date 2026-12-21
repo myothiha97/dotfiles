@@ -9,3 +9,6 @@ karabiner/automatic_backups/
 
 # macOS Finder metadata
 .DS_Store
+
+# Python bytecode from agents/bin scripts
+__pycache__/

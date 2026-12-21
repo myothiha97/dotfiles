@@ -675,6 +675,16 @@ good version.
 so Neovim inside Herdr loses `Ctrl+V` (visual block). `Ctrl+Alt+Shift+Esc` sets
 `keys.json` aside and restores the defaults.
 
+## AI agents
+
+`agents/` holds the rules and settings every coding agent shares (Claude Code,
+Codex, opencode, and any future one), so one workflow works in all of them.
+Skills and memory stay private in `~/.agents`. Setup on a new machine: clone the
+private `~/.agents` repo (or create it with a `skills/` folder), link
+`AGENTS.md`, `settings` and `bin` into it from here, then run
+`~/.agents/bin/link-agents.py --all`.
+Details: [`agents/README.md`](agents/README.md).
+
 ## Adding another config
 
 1. Move the live file into an app folder in `~/.dotfiles`.
