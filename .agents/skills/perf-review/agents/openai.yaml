@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dotfiles Review"
+  short_description: "Audit dotfiles changes for performance and regressions"
+  default_prompt: "Use $perf-review to audit all current changes for performance safety."
