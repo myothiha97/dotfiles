@@ -24,10 +24,9 @@ means. Collected, not executed: triage it like any other todo.
    files. If it does not, check the SessionStart output format Codex expects
    (plain stdout vs `hookSpecificOutput.additionalContext`).
 
-2. **superpowers plugin.** Installed in Claude, not in Codex. Plugins carry
-   hooks and commands, so they cannot be shared through `~/.agents`.
-   Done means: installed through Codex `/plugins`, and one of its skills
-   (for example systematic-debugging) shows in Codex's skill list.
+2. **superpowers plugin.** Done 2026-12-21: installed in Codex from OpenAI's
+   curated plugins (with pstack, Pages, Sites and Work Pets). Plugins carry
+   hooks and commands, so each agent installs its own copy.
 
 3. **Repos still on `CLAUDE.md` only.** Codex sees no project rules there:
    work repos (bp, cp), crux-landing-page, movie-mini-app, 99,

@@ -43,7 +43,7 @@ To add an idea: create one file in the matching folder, add its row below
 
 | file | hook | status |
 | ---- | ---- | ------ |
-| [`codex-sync.md`](agents/codex-sync.md) | remaining gaps for Codex CLI to match Claude Code: memory hook check, superpowers, unconverted repos, plugins, config warnings | open |
+| [`codex-sync.md`](agents/codex-sync.md) | remaining gaps for Codex CLI to match Claude Code: memory hook check, unconverted repos, plugins, config warnings | open |
 
 ## ghostty
 
