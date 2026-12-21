@@ -473,6 +473,8 @@ Known limits:
 - A popup agent's status icon is not in the window list (it is set on the
   hidden session's window); the dashboard shows it.
 - Cmd+Ctrl+L inside the popup acts on the popup's session, not the window under it.
+- One terminal per popup: if two terminals open the same window's popup, the
+  second takes it over, and `prefix + u` in the first no longer hides it.
 
 ### workmux (parallel agents)
 

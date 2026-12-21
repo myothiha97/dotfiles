@@ -39,7 +39,7 @@ check() { # check <name> <expected> <actual>
   fi
 }
 
-mkdir -p "$work/bin" "$work/dir one" "$work/dir two"
+mkdir -p "$work/bin" "$work/dir one" "$work/dir two" "$work/it's three"
 printf '#!/bin/sh\necho FAKE-YAZI; exec cat\n' >"$work/bin/yazi"
 chmod +x "$work/bin/yazi"
 # The dashboard stand-in: an empty line closes it, a pane id jumps there the
@@ -125,6 +125,15 @@ key u
 check "after a kill, u opens a fresh shell" 0 "$(screen_has MARK-42)"
 type_line exit; sleep 0.5
 check "exiting the shell closes the popup" 0 "$("${T[@]}" has-session -t "=$pop1" 2>/dev/null && echo 1 || echo 0)"
+
+# A quote in the folder name must not break the key (it is passed as a pane id).
+"${T[@]}" new-window -t work: -n three -c "$work/it's three"; sleep 0.5
+win3=$(fmt work:three '#{window_id}'); pop3="popup-${win3#@}"
+key u
+check "a quote in the folder name still opens the popup" "$work/it's three" "$(fmt "=$pop3:" '#{pane_current_path}')"
+check "popup sessions keep detach-on-destroy on" on "$(fmt "=$pop3:" '#{detach-on-destroy}')"
+key u
+"${T[@]}" kill-window -t work:three; "${T[@]}" select-window -t work:two; sleep 0.5
 
 "${T[@]}" kill-window -t work:two; sleep 0.5
 check "closing a window kills its popup" 0 "$("${T[@]}" has-session -t "=$pop2" 2>/dev/null && echo 1 || echo 0)"

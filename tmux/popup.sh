@@ -26,6 +26,8 @@
 # Usage: popup.sh open <client-tty> <window-id> <dir>   show the popup
 #        popup.sh attach <client-tty> <window-id>       run by the popup itself
 #        popup.sh dashboard <client-tty> <dir>          prefix + i
+# <dir> may be a pane id (%12): the key bindings pass that, never a path, since
+# a path inside their shell command breaks on a quote in a folder name.
 # POPUP_DASHBOARD replaces the dashboard command (test-popup.sh uses a stand-in).
 #
 # Any failure shows "popup.sh: <command> failed" on the terminal's client, so a
@@ -38,6 +40,15 @@ fail() {
     "popup.sh: '$2' failed (line $1)" 2>/dev/null || true
 }
 trap 'fail "$LINENO" "$BASH_COMMAND"' ERR
+
+# A folder, or the current folder of a pane given by id; $HOME if it is gone.
+resolve_dir() {
+  local dir=$1
+  case "$dir" in
+    %[0-9]*) dir=$(tmux display-message -p -t "$dir" '#{pane_current_path}') ;;
+  esac
+  if [ -n "$dir" ] && [ -d "$dir" ]; then echo "$dir"; else echo "$HOME"; fi
+}
 
 # Window ids look like @12; anything else means the caller passed bad input.
 check_window() {
@@ -52,8 +63,7 @@ case "${1:-}" in
     [ -n "$client" ] || { fail "$LINENO" "missing client tty"; exit 1; }
     window=${3:-}
     check_window "$window"
-    dir=${4:-$HOME}
-    [ -d "$dir" ] || dir=$HOME
+    dir=$(resolve_dir "${4:-}")
     tmux display-popup -c "$client" -E -w 90% -h 90% -b rounded -d "$dir" \
       -T " Agent " "$0 attach $client $window"
     # The popup has closed. prefix + i inside it asked for the dashboard.
@@ -67,8 +77,7 @@ case "${1:-}" in
     ;;
   dashboard)
     [ -n "$client" ] || { fail "$LINENO" "missing client tty"; exit 1; }
-    dir=${3:-$HOME}
-    [ -d "$dir" ] || dir=$HOME
+    dir=$(resolve_dir "${3:-}")
     # The dashboard's own exit code (q, Ctrl+C) is not a popup.sh failure.
     tmux display-popup -c "$client" -E -w 90% -h 85% -d "$dir" -T " agents " \
       "${POPUP_DASHBOARD:-$HOME/.dotfiles/workmux/dashboard.sh}" || true
@@ -96,7 +105,10 @@ case "${1:-}" in
     # other two say which client is the popup's and which terminal it sits in,
     # so yazi-session.sh (prefix + o) can close the popup and act on the
     # terminal.
+    # detach-on-destroy on (the default, set here as tmux-claude-hatch does) so
+    # the popup closes when its shell exits, whatever the global setting.
     tmux set -t "=$session:" status off \; \
+      set -t "=$session:" detach-on-destroy on \; \
       set -t "=$session:" @popup_origin "$window" \; \
       set -t "=$session:" @popup_client "$(tty)" \; \
       set -t "=$session:" @popup_outer "$outer"
