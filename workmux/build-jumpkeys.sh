@@ -2,6 +2,8 @@
 # Builds ~/.local/bin/workmux-jumpkeys: the same workmux version Homebrew has,
 # with every *.patch here applied, in name order. Each patch is one change and
 # also applies alone, so deleting a file drops just that change:
+#   agent-column.patch          Agent column (claude, codex, ...) after # in the
+#                               dashboard's agents table, by default
 #   jump-keys.patch             `l` and Ctrl+l jump to the agent like Enter
 #   kill-key-x.patch            `x` kills after a y/n confirm (any agent), X kills
 #                               at once

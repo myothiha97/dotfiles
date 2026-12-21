@@ -434,6 +434,48 @@ Known limits, all minor:
 - Outside tmux, Ghostty still sends the key's escape sequence, which a plain
   shell may show as a few stray characters.
 
+### Terminal popup
+
+`prefix + u` shows a floating shell that belongs to the current window, in a
+popup (90% wide and high, rounded border, title ` Agent `, the same look as
+tmux-claude-hatch). Run claude, codex or anything in it. `prefix + u` inside it
+hides it with everything still running; `prefix + u` in the same window shows
+it again. Each window has its own popup, started in the directory of the pane
+where it was first opened.
+
+- The shell lives in a hidden `popup-<window number>` session with its status
+  bar off, and the popup runs a tmux client attached to it (`tmux/popup.sh`).
+  That is why every tmux key works inside it: a popup alone sends all keys to
+  its command and cannot be hidden.
+- An agent started in it is a normal tmux pane, so its workmux hooks list it in
+  the `prefix + i` dashboard. Killing it there (`x`) ends the popup's session,
+  and the next `prefix + u` opens a fresh shell. Exiting the shell does the same.
+- `prefix + i` inside the popup hides it and opens the dashboard on the
+  terminal. A dashboard jump (`Enter`, `l`) to an agent in a popup goes to that
+  popup's window and shows the popup (both run through `popup.sh dashboard`).
+- `prefix + o` inside the popup closes it and shows yazi in the terminal under
+  it (a popup shows stale image previews). `prefix + o` from yazi goes back and
+  reopens the popup.
+- Closing the window ends its popup session (a `window-unlinked` hook).
+  `list-sessions.sh` keeps `popup-*` out of the session pickers.
+- If a step fails, `popup.sh` shows `popup.sh: <command> failed` instead of a
+  popup that just closes.
+
+Test after a tmux upgrade or a change to `popup.sh`, `yazi-session.sh` or the
+`prefix + i` binding:
+`tmux/test-popup.sh` (isolated servers, PASS/FAIL per check, live tmux untouched).
+
+Known limits:
+
+- Keys that switch sessions (`prefix + s`/`f`, `Cmd+0`-`9`, `Cmd+n`/`p`) act on
+  the popup's own client, so the other session shows inside the popup. Hide the
+  popup first.
+- A popup agent's status icon is not in the window list (it is set on the
+  hidden session's window); the dashboard shows it.
+- Cmd+Ctrl+L inside the popup acts on the popup's session, not the window under it.
+- One terminal per popup: if two terminals open the same window's popup, the
+  second takes it over, and `prefix + u` in the first no longer hides it.
+
 ### workmux (parallel agents)
 
 [workmux](https://workmux.dev) (`brew install workmux`) runs each agent task in
@@ -459,6 +501,10 @@ files. Config: `workmux/config.yaml`.
 These come from a patched build, because workmux has no setting for dashboard
 keys. One patch file per change, in `workmux/`:
 
+- `agent-column.patch`: an `Agent` column (`claude`, `codex`, ...) right after
+  `#`, so Claude and Codex rows are told apart. It is part of the default
+  columns rather than set in `config.yaml`, so the plain workmux (after a
+  `brew upgrade`, before the rebuild) still reads the config.
 - `jump-keys.patch`: `l` and `C-l` jump like `Enter`.
 - `kill-key-x.patch`: `x` kills the selected agent after a `y`/`n` confirm, `X`
   kills it at once. Stock workmux confirmed only for a *working* agent and
@@ -630,6 +676,16 @@ good version.
 `Ctrl+1..9` and `Ctrl+V` (paste image) are taken from the program in the pane,
 so Neovim inside Herdr loses `Ctrl+V` (visual block). `Ctrl+Alt+Shift+Esc` sets
 `keys.json` aside and restores the defaults.
+
+## AI agents
+
+`agents/` holds the rules and settings every coding agent shares (Claude Code,
+Codex, opencode, and any future one), so one workflow works in all of them.
+Skills and memory stay private in `~/.agents`. Setup on a new machine: clone the
+private `~/.agents` repo (or create it with a `skills/` folder), link
+`AGENTS.md`, `settings` and `bin` into it from here, then run
+`~/.agents/bin/link-agents.py --all`.
+Details: [`agents/README.md`](agents/README.md).
 
 ## Adding another config
 

@@ -1,11 +1,13 @@
 # Karabiner rewrites these on every change
 karabiner/automatic_backups/
 
-# Agents skill files
+# Claude-only local files. AGENTS.md and .agents/ (rules and skills for every
+# agent) are committed.
 .claude/
-.agents/
-/AGENTS.md
 /CLAUDE.md
 
 # macOS Finder metadata
 .DS_Store
+
+# Python bytecode from agents/bin scripts
+__pycache__/

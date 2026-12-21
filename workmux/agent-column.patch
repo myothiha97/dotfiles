@@ -1,0 +1,118 @@
+diff --git a/src/command/dashboard/ui/dashboard.rs b/src/command/dashboard/ui/dashboard.rs
+index b7b4b52..e2e9171 100644
+--- a/src/command/dashboard/ui/dashboard.rs
++++ b/src/command/dashboard/ui/dashboard.rs
+@@ -156,6 +156,7 @@ struct AgentRowData {
+     pr_title: String,
+     pr_issues: String,
+     window_index_label: String,
++    agent: String,
+     status_spans: Vec<(String, Style)>,
+     duration_line: Line<'static>,
+     title: String,
+@@ -207,6 +208,9 @@ fn agent_cell(column: AgentColumn, row: &AgentRowData, palette: &ThemePalette) -
+         AgentColumn::Number => {
+             Cell::from(row.jump_key.clone()).style(Style::default().fg(palette.keycap))
+         }
++        AgentColumn::Agent => {
++            Cell::from(row.agent.clone()).style(Style::default().fg(palette.dimmed))
++        }
+         AgentColumn::Project => Cell::from(row.project.clone()),
+         AgentColumn::Worktree => {
+             let worktree_style = format::make_row_style(row.is_current, row.is_main, palette);
+@@ -281,6 +285,7 @@ fn agent_column_constraints(
+         .enumerate()
+         .map(|(index, column)| match column {
+             AgentColumn::Number => Constraint::Length(2), // jump key
++            AgentColumn::Agent => Constraint::Length(8),  // "claude", "codex", "opencode"
+             AgentColumn::Project => Constraint::Length(widths.project), // auto-sized
+             AgentColumn::Worktree => Constraint::Length(widths.worktree), // auto-sized
+             AgentColumn::Machine => Constraint::Length(widths.machine), // auto-sized
+@@ -320,6 +325,7 @@ fn build_agent_table(
+         .iter()
+         .map(|column| match column {
+             AgentColumn::Number => format::ResourceHeaderCell::Plain("#"),
++            AgentColumn::Agent => format::ResourceHeaderCell::Plain("Agent"),
+             AgentColumn::Project => format::ResourceHeaderCell::Plain("Project"),
+             AgentColumn::Worktree => format::ResourceHeaderCell::Plain("Worktree"),
+             AgentColumn::Machine => format::ResourceHeaderCell::Plain("Machine"),
+@@ -516,6 +522,7 @@ fn render_table(f: &mut Frame, app: &mut App, area: Rect) {
+                     .window_index
+                     .map(|index| index.to_string())
+                     .unwrap_or_default(),
++                agent: agent.agent_kind.clone().unwrap_or_default(),
+                 status_spans,
+                 duration_line,
+                 title,
+@@ -989,6 +996,7 @@ mod tests {
+             pr_title: "fix the dashboard".to_string(),
+             pr_issues: "#308 #270".to_string(),
+             window_index_label: "3".to_string(),
++            agent: "claude".to_string(),
+             status_spans: vec![("work".to_string(), Style::default())],
+             duration_line: format::elapsed_time_line("00:42".to_string(), Some(42), palette),
+             title: "the title".to_string(),
+@@ -1215,7 +1223,7 @@ mod tests {
+     fn agents_table_header_follows_column_order() {
+         assert_eq!(
+             render_line(&local_default_columns(), 0),
+-            "#  Project  Worktree  Git    PR    Status   Time       Title"
++            "#  Agent    Project  Worktree  Git    PR    Status   Time       Title"
+         );
+         assert_eq!(
+             render_line(&REORDERED, 0),
+@@ -1227,7 +1235,7 @@ mod tests {
+     fn agents_table_rows_follow_column_order() {
+         assert_eq!(
+             render_line(&local_default_columns(), 1),
+-            "1  proj     wt        +1     #7    work     00:42      the title"
++            "1  claude   proj     wt        +1     #7    work     00:42      the title"
+         );
+         assert_eq!(render_line(&REORDERED, 1), "the title    work     1  proj");
+     }
+@@ -1286,11 +1294,11 @@ mod tests {
+         let columns = visible_columns(&crate::config::DEFAULT_AGENT_COLUMNS, true, true);
+         assert_eq!(
+             render_line(&columns, 0),
+-            "#  Project  Worktree  Machine  Git    PR    Status   Time       Title"
++            "#  Agent    Project  Worktree  Machine  Git    PR    Status   Time       Title"
+         );
+         assert_eq!(
+             render_line(&columns, 1),
+-            "1  proj     wt        devbox   +1     #7    work     00:42      the title"
++            "1  claude   proj     wt        devbox   +1     #7    work     00:42      the tit"
+         );
+     }
+ 
+diff --git a/src/config.rs b/src/config.rs
+index ba2b8e6..20b869b 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -303,6 +303,8 @@ pub enum DashboardLayout {
+ pub enum AgentColumn {
+     /// Jump key of the row, shown under the `#` header.
+     Number,
++    /// Agent CLI running in the pane (claude, codex, ...).
++    Agent,
+     /// Project name.
+     Project,
+     /// Worktree name, with a pane suffix for multi-pane windows.
+@@ -332,8 +334,9 @@ pub enum AgentColumn {
+ }
+ 
+ /// Columns used when the config does not set `dashboard.agent_columns`.
+-pub const DEFAULT_AGENT_COLUMNS: [AgentColumn; 9] = [
++pub const DEFAULT_AGENT_COLUMNS: [AgentColumn; 10] = [
+     AgentColumn::Number,
++    AgentColumn::Agent,
+     AgentColumn::Project,
+     AgentColumn::Worktree,
+     AgentColumn::Machine,
+@@ -4330,6 +4333,7 @@ mod tests {
+             config.dashboard.agent_columns(),
+             vec![
+                 AgentColumn::Number,
++                AgentColumn::Agent,
+                 AgentColumn::Project,
+                 AgentColumn::Worktree,
+                 AgentColumn::Machine,

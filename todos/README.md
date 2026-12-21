@@ -13,6 +13,7 @@ first idea arrives. Two folders are not apps:
 
 | folder                 | what it holds                                       |
 | ---------------------- | --------------------------------------------------- |
+| [`agents/`](#agents)   | shared agent setup (`agents/`): rules, memory, skills |
 | [`ghostty/`](#ghostty) | terminal config, keybinds, rendering                |
 | [`git/`](#git)         | git config (`~/.gitconfig`, not tracked yet)        |
 | [`lazygit/`](#lazygit) | lazygit config and its diff pager                   |
@@ -37,6 +38,12 @@ To add an idea: create one file in the matching folder, add its row below
 (and the folder's row above if it is new).
 
 ---
+
+## agents
+
+| file | hook | status |
+| ---- | ---- | ------ |
+| [`codex-sync.md`](agents/codex-sync.md) | remaining gaps for Codex CLI to match Claude Code: memory hook check, unconverted repos, plugins, config warnings | open |
 
 ## ghostty
 
@@ -82,6 +89,7 @@ To add an idea: create one file in the matching folder, add its row below
 | [`workmux-agent-overview.md`](tmux/workmux-agent-overview.md) | workmux replaces tmux-claude-hatch: worktree per agent, prefix + i dashboard popup, status icon in window list; made by choice on request | done |
 | [`yazi-hatch-leftover.md`](tmux/yazi-hatch-leftover.md) | yazi-session.sh keeps unused tmux-claude-hatch popup-return code after the workmux switch; delete it and retest prefix + o | done |
 | [`copy-mode-on-semicolon.md`](tmux/copy-mode-on-semicolon.md) | prefix + ; toggles copy mode; prefix + [ / ] run last-pane; paste-buffer dropped; made by choice on request | done |
+| [`terminal-popup.md`](tmux/terminal-popup.md) | prefix + u floating shell per window in a popup (hatch look, no plugin), prefix + o yazi flow, workmux-tracked, tmux/test-popup.sh; made by choice on request | done |
 | [`claude-pane-toggle.md`](tmux/claude-pane-toggle.md) | Cmd+Ctrl+L hides the Claude pane (break-pane to a hidden session) and shows it again with Claude still running; made by choice on request | done |
 | [`launchd-tmux-server.md`](tmux/launchd-tmux-server.md) | start the tmux server from a LaunchAgent so Ghostty quits cleanly and "Stop Running in Background" cannot kill tmux | open |
 
