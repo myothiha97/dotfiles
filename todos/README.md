@@ -13,6 +13,7 @@ first idea arrives. Two folders are not apps:
 
 | folder                 | what it holds                                       |
 | ---------------------- | --------------------------------------------------- |
+| [`agents/`](#agents)   | shared agent setup (`agents/`): rules, memory, skills |
 | [`ghostty/`](#ghostty) | terminal config, keybinds, rendering                |
 | [`git/`](#git)         | git config (`~/.gitconfig`, not tracked yet)        |
 | [`lazygit/`](#lazygit) | lazygit config and its diff pager                   |
@@ -37,6 +38,12 @@ To add an idea: create one file in the matching folder, add its row below
 (and the folder's row above if it is new).
 
 ---
+
+## agents
+
+| file | hook | status |
+| ---- | ---- | ------ |
+| [`codex-sync.md`](agents/codex-sync.md) | remaining gaps for Codex CLI to match Claude Code: memory hook check, superpowers, unconverted repos, plugins, config warnings | open |
 
 ## ghostty
 
