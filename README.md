@@ -499,6 +499,10 @@ files. Config: `workmux/config.yaml`.
 These come from a patched build, because workmux has no setting for dashboard
 keys. One patch file per change, in `workmux/`:
 
+- `agent-column.patch`: an `Agent` column (`claude`, `codex`, ...) right after
+  `#`, so Claude and Codex rows are told apart. It is part of the default
+  columns rather than set in `config.yaml`, so the plain workmux (after a
+  `brew upgrade`, before the rebuild) still reads the config.
 - `jump-keys.patch`: `l` and `C-l` jump like `Enter`.
 - `kill-key-x.patch`: `x` kills the selected agent after a `y`/`n` confirm, `X`
   kills it at once. Stock workmux confirmed only for a *working* agent and
