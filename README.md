@@ -239,7 +239,7 @@ These four only work on floating windows, so not on a tiled one. Tiling keys
 | --- | --- |
 | `Left Option+H/J/K/L` | Focus the window in that direction (with `Shift`: swap) |
 | `Cmd+Ctrl+F` / `T` / `S` | Fill the desktop and back / float / flip the split |
-| `Cmd+Ctrl+=` / `-` | Grow / shrink the window |
+| `Cmd+Ctrl+=` / `-` | Wider / narrower (`yabai/resize.sh`, stops before windows overlap) |
 | `Cmd+Ctrl+A` | Put every window on the desktop into the grid (`yabai/tile-all.sh`) |
 | `Cmd+Ctrl+]` / `Cmd+Ctrl+[` | Widen / narrow the gap between windows on this desktop |
 | `Cmd+Ctrl+G` | Turn tiling on or off for the current desktop |

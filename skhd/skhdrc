@@ -68,10 +68,9 @@ cmd + ctrl - s [
   "IINA" ~
   * : /opt/homebrew/bin/yabai -m window --toggle split
 ]
-# Equals grows, minus shrinks. The right edge moves, or the left one when the
-# window is already at the right side.
-cmd + ctrl - 0x18 : /opt/homebrew/bin/yabai -m window --resize right:60:0 || /opt/homebrew/bin/yabai -m window --resize left:-60:0
-cmd + ctrl - 0x1B : /opt/homebrew/bin/yabai -m window --resize right:-60:0 || /opt/homebrew/bin/yabai -m window --resize left:60:0
+# Equals grows, minus shrinks.
+cmd + ctrl - 0x18 : /bin/sh "$HOME/.dotfiles/yabai/resize.sh" grow
+cmd + ctrl - 0x1B : /bin/sh "$HOME/.dotfiles/yabai/resize.sh" shrink
 # ] widens the gap between windows on this desktop, [ narrows it. The size in
 # yabairc comes back when yabai restarts.
 cmd + ctrl - 0x1E : /opt/homebrew/bin/yabai -m space --gap rel:2
