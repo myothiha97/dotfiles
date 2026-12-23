@@ -17,6 +17,7 @@ first idea arrives. Two folders are not apps:
 | [`ghostty/`](#ghostty) | terminal config, keybinds, rendering                |
 | [`git/`](#git)         | git config (`~/.gitconfig`, not tracked yet)        |
 | [`lazygit/`](#lazygit) | lazygit config and its diff pager                   |
+| [`omarchy/`](#omarchy) | moving this setup to Omarchy (Linux)                |
 | [`skhd/`](#skhd)       | global hotkeys (skhd) and the yabai calls they make |
 | [`tmux/`](#tmux)       | tmux config and its scripts                         |
 | [`workmux/`](#workmux) | workmux config, dashboard and worktree windows      |
@@ -68,6 +69,12 @@ To add an idea: create one file in the matching folder, add its row below
 | ---- | ---- | ------ |
 | [`delta-nvim-theme.md`](lazygit/delta-nvim-theme.md) | syntax-coloured diffs via delta (TwoDark); made by choice on request; old instability cause still unknown | done |
 | [`sync-delta-with-nvim-theme.md`](lazygit/sync-delta-with-nvim-theme.md) | generate a delta theme from the nvim palette so both match; approximate only (TextMate vs treesitter) | open |
+
+## omarchy
+
+| file | hook | status |
+| ---- | ---- | ------ |
+| [`cli-migration.md`](omarchy/cli-migration.md) | whole terminal setup on Omarchy, tested in Try Omarchy first; about 4 hours; deferred to 2027 | open |
 
 ## skhd
 
