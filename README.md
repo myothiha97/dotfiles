@@ -8,8 +8,8 @@ and symlinked to their live locations.
 | Folder | Purpose | Live location |
 | --- | --- | --- |
 | `ghostty` | Terminal appearance, rendering, and key translation | `~/.config/ghostty/config` |
-| `yabai` | Floating window manager and app-focus helper | `~/.config/yabai/` |
-| `skhd` | Global app-focus shortcuts | `~/.config/skhd/skhdrc` |
+| `yabai` | Window manager (desktops 1 to 3 tile, the rest float) and app-focus helper | `~/.config/yabai/` |
+| `skhd` | Global app-focus, window and tiling shortcuts | `~/.config/skhd/skhdrc` |
 | `aerospace` | Disabled floating-only fallback config | `~/.config/aerospace/aerospace.toml` |
 | `tmux` | Sessions, panes, keymaps, session scripts, and persistence | `~/.tmux.conf` |
 | `lazygit` | Faster log ordering, UI layout, and syntax-coloured diffs | `~/Library/Application Support/lazygit/config.yml` |
@@ -200,8 +200,9 @@ Karabiner-Elements UI does under Complex Modifications.
 
 ## Yabai and skhd
 
-Yabai runs in floating mode. It does not tile or resize windows. It is used to
-focus applications across native macOS Spaces without the normal Space animation.
+Desktops 1 to 3 tile their windows side by side. The others float. Yabai also
+focuses applications across native macOS Spaces without the normal Space
+animation.
 
 | Shortcut | App |
 | --- | --- |
@@ -230,6 +231,23 @@ Window placement, in every app (overrides any app's own use of these keys):
 | `Cmd+Shift+C` | Center the window on its display (`yabai/center-window.sh`) |
 | `Cmd+Shift+Y` | Ghostty only: cycle small (892x652 pt), the default size (152x38) and filling the display, centered (`yabai/toggle-size.sh`) |
 | `Cmd+Shift+U` | Toggle filling the display and back (`yabai/toggle-fill.sh`; Ghostty keeps its own `toggle_maximize`) |
+
+These four only work on floating windows, so not on a tiled one. Tiling keys
+(only the **left** Option key, the right one still types special characters):
+
+| Shortcut | Action |
+| --- | --- |
+| `Left Option+H/J/K/L` | Focus the window in that direction (with `Shift`: swap) |
+| `Cmd+Ctrl+F` / `T` / `S` | Fill the desktop and back / float / flip the split |
+| `Cmd+Ctrl+=` / `-` | Grow / shrink the window |
+| `Cmd+Ctrl+A` | Put every window on the desktop into the grid (`yabai/tile-all.sh`) |
+| `Cmd+Ctrl+]` / `Cmd+Ctrl+[` | Widen / narrow the gap between windows on this desktop |
+| `Cmd+Ctrl+G` | Turn tiling on or off for the current desktop |
+| `Left Option+1`-`6` | Go to that desktop (with `Shift`: send the window there, `yabai/desktop.sh`) |
+| `fn` + drag | Move a window (left button) or resize it (right button) |
+
+While IINA is in front, `Cmd+Ctrl` with `A`, `S` and `T` keeps IINA's own action
+(audio track, subtitles, stay on top), not the tiling one.
 
 Enable both services at login:
 
