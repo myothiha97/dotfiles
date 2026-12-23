@@ -1,8 +1,23 @@
 #!/usr/bin/env sh
 
-# Shortcut-only migration from AeroSpace. Keep every Space unmanaged so Yabai
-# never tiles or resizes application windows.
+# Desktops 1 to 3 tile, so several apps share one desktop instead of being spread
+# over many. The rest float. Cmd+Ctrl+A puts every window into the grid, and
+# Cmd+Ctrl+G turns tiling on or off for the current desktop (see skhdrc).
 yabai -m config layout float
+yabai -m config --space 1 layout bsp
+yabai -m config --space 2 layout bsp
+yabai -m config --space 3 layout bsp
+yabai -m config window_gap 6
+
+# Only the main work apps tile. Any other app opens floating, the normal Mac way;
+# Cmd+Ctrl+T tiles one of its windows. To make an app tile, add its name here.
+yabai -m rule --add label=float app!="^(Ghostty|Google Chrome|Safari|Claude|Slack|Obsidian|Neovide|Herdr|Finder|YouTube Music)$" manage=off
+# Popups and side panels of those apps float too: Finder's Info, settings windows and
+# picture in picture. Dialogs and fixed-size windows already float on their own.
+# tile-all.sh skips the same titles, so change both together.
+yabai -m rule --add label=popup title="(^| )(Info|Settings|Preferences|Connect to Server)$|^Picture.in.[Pp]icture$" manage=off
+# Rules only catch new windows; this covers those open when yabai starts.
+yabai -m rule --apply
 
 # Switch directly to applications on other native macOS Spaces without the
 # standard Space animation. This setup intentionally does not load the

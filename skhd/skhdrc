@@ -40,3 +40,58 @@ cmd + shift - u [
   "ghostty" ~
   * : /bin/sh "$HOME/.dotfiles/yabai/toggle-fill.sh"
 ]
+
+# Tiling keys. Left Option + H/J/K/L focuses a window in vim directions, with
+# Shift it swaps them. Neovim and tmux lose nothing, since Ghostty has
+# macos-option-as-alt off and sends their Alt keys from Cmd. Right Option stays
+# free, so it still types special and Myanmar characters.
+lalt - h : /opt/homebrew/bin/yabai -m window --focus west
+lalt - j : /opt/homebrew/bin/yabai -m window --focus south
+lalt - k : /opt/homebrew/bin/yabai -m window --focus north
+lalt - l : /opt/homebrew/bin/yabai -m window --focus east
+lalt + shift - h : /opt/homebrew/bin/yabai -m window --swap west
+lalt + shift - j : /opt/homebrew/bin/yabai -m window --swap south
+lalt + shift - k : /opt/homebrew/bin/yabai -m window --swap north
+lalt + shift - l : /opt/homebrew/bin/yabai -m window --swap east
+# The other tiling keys are on Cmd+Ctrl, next to the app keys above. F fills the
+# desktop and back (it replaces macOS full screen), T floats, S flips the split.
+# "IINA" ~ below means IINA gets the key itself: it has its own Cmd+Ctrl keys for
+# subtitles, audio and staying on top (iina/Custom.conf).
+cmd + ctrl - f : /bin/sh "$HOME/.dotfiles/yabai/fill.sh"
+# A window that starts floating is centered at two thirds, so the change shows.
+# The grid part fails quietly when the window goes back to being tiled.
+cmd + ctrl - t [
+  "IINA" ~
+  * : /opt/homebrew/bin/yabai -m window --toggle float --grid 6:6:1:1:4:4 2>/dev/null
+]
+cmd + ctrl - s [
+  "IINA" ~
+  * : /opt/homebrew/bin/yabai -m window --toggle split
+]
+# Equals grows, minus shrinks.
+cmd + ctrl - 0x18 : /bin/sh "$HOME/.dotfiles/yabai/resize.sh" grow
+cmd + ctrl - 0x1B : /bin/sh "$HOME/.dotfiles/yabai/resize.sh" shrink
+# ] widens the gap between windows on this desktop, [ narrows it. The size in
+# yabairc comes back when yabai restarts.
+cmd + ctrl - 0x1E : /opt/homebrew/bin/yabai -m space --gap rel:2
+cmd + ctrl - 0x21 : /opt/homebrew/bin/yabai -m space --gap rel:-2
+# A puts every window on the current desktop into the grid, floating ones too.
+cmd + ctrl - a [
+  "IINA" ~
+  * : /bin/sh "$HOME/.dotfiles/yabai/tile-all.sh"
+]
+# G turns tiling on or off for the current desktop.
+cmd + ctrl - g : /opt/homebrew/bin/yabai -m query --spaces --space | /usr/bin/jq -e '.type == "bsp"' >/dev/null && /opt/homebrew/bin/yabai -m space --layout float || /opt/homebrew/bin/yabai -m space --layout bsp
+# Left Option + 1-6 goes to a desktop, with Shift it sends the focused window there.
+lalt - 1 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" go 1
+lalt - 2 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" go 2
+lalt - 3 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" go 3
+lalt - 4 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" go 4
+lalt - 5 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" go 5
+lalt - 6 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" go 6
+lalt + shift - 1 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" send 1
+lalt + shift - 2 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" send 2
+lalt + shift - 3 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" send 3
+lalt + shift - 4 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" send 4
+lalt + shift - 5 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" send 5
+lalt + shift - 6 : /bin/sh "$HOME/.dotfiles/yabai/desktop.sh" send 6
