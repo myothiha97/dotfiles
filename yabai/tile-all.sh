@@ -11,10 +11,12 @@ JQ=/usr/bin/jq
 [ "$("$YABAI" -m query --spaces --space | "$JQ" -r '.type')" = bsp ] ||
   "$YABAI" -m space --layout bsp
 
-# Minimized and hidden windows, dialogs and fixed-size windows are left alone.
+# Minimized and hidden windows, dialogs, fixed-size windows and popups (the same
+# titles as the popup rule in yabairc) are left alone.
 ids=$("$YABAI" -m query --windows --space | "$JQ" -r '
   map(select(.subrole == "AXStandardWindow" and ."can-resize"
-    and (."is-minimized" or ."is-hidden" or ."is-native-fullscreen" | not)))
+    and (."is-minimized" or ."is-hidden" or ."is-native-fullscreen" | not)
+    and (.title | test("(^| )(Info|Settings|Preferences|Connect to Server)$|^Picture.in.[Pp]icture$") | not)))
   | sort_by((."has-focus" | not), .frame.x, .frame.y) | .[].id')
 [ -n "$ids" ] || exit 0
 

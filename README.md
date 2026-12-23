@@ -246,6 +246,8 @@ These four only work on floating windows, so not on a tiled one. Tiling keys
 | `Left Option+1`-`6` | Go to that desktop (with `Shift`: send the window there, `yabai/desktop.sh`) |
 | `fn` + drag | Move a window (left button) or resize it (right button) |
 
+Only the apps listed in `yabai/yabairc` tile. Other apps open floating, and so do
+popups such as Finder's Info, settings windows and picture in picture.
 While IINA is in front, `Cmd+Ctrl` with `A`, `S` and `T` keeps IINA's own action
 (audio track, subtitles, stay on top), not the tiling one.
 

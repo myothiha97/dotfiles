@@ -9,8 +9,13 @@ yabai -m config --space 2 layout bsp
 yabai -m config --space 3 layout bsp
 yabai -m config window_gap 6
 
-# Small utility windows and video start floating.
-yabai -m rule --add label=float app="^(System Settings|Disk Utility|Activity Monitor|Calculator|IINA|QuickTime Player|Try Omarchy)$" manage=off
+# Only the main work apps tile. Any other app opens floating, the normal Mac way;
+# Cmd+Ctrl+T tiles one of its windows. To make an app tile, add its name here.
+yabai -m rule --add label=float app!="^(Ghostty|Google Chrome|Safari|Claude|Slack|Obsidian|Neovide|Herdr|Finder|YouTube Music)$" manage=off
+# Popups and side panels of those apps float too: Finder's Info, settings windows and
+# picture in picture. Dialogs and fixed-size windows already float on their own.
+# tile-all.sh skips the same titles, so change both together.
+yabai -m rule --add label=popup title="(^| )(Info|Settings|Preferences|Connect to Server)$|^Picture.in.[Pp]icture$" manage=off
 # Rules only catch new windows; this covers those open when yabai starts.
 yabai -m rule --apply
 
