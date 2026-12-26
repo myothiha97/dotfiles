@@ -8,7 +8,7 @@ and symlinked to their live locations.
 | Folder | Purpose | Live location |
 | --- | --- | --- |
 | `ghostty` | Terminal appearance, rendering, and key translation | `~/.config/ghostty/config` |
-| `yabai` | Window manager (desktops 1 to 3 tile, the rest float) and app-focus helper | `~/.config/yabai/` |
+| `yabai` | Window manager (floating by default, tiling on demand) and app-focus helper | `~/.config/yabai/` |
 | `skhd` | Global app-focus, window and tiling shortcuts | `~/.config/skhd/skhdrc` |
 | `aerospace` | Disabled floating-only fallback config | `~/.config/aerospace/aerospace.toml` |
 | `tmux` | Sessions, panes, keymaps, session scripts, and persistence | `~/.tmux.conf` |
@@ -200,9 +200,9 @@ Karabiner-Elements UI does under Complex Modifications.
 
 ## Yabai and skhd
 
-Desktops 1 to 3 tile their windows side by side. The others float. Yabai also
-focuses applications across native macOS Spaces without the normal Space
-animation.
+Every desktop floats by default. `Cmd+Ctrl+G` turns tiling on or off for the
+current desktop, until Yabai restarts. Yabai also focuses applications across
+native macOS Spaces without the normal Space animation.
 
 | Shortcut | App |
 | --- | --- |
@@ -246,8 +246,9 @@ These four only work on floating windows, so not on a tiled one. Tiling keys
 | `Left Option+1`-`6` | Go to that desktop (with `Shift`: send the window there, `yabai/desktop.sh`) |
 | `fn` + drag | Move a window (left button) or resize it (right button) |
 
-Only the apps listed in `yabai/yabairc` tile. Other apps open floating, and so do
-popups such as Finder's Info, settings windows and picture in picture.
+With tiling on, only the apps listed in `yabai/yabairc` tile. Other apps open
+floating, and so do popups such as Finder's Info, settings windows and picture in
+picture.
 While IINA is in front, `Cmd+Ctrl` with `A`, `S` and `T` keeps IINA's own action
 (audio track, subtitles, stay on top), not the tiling one.
 
