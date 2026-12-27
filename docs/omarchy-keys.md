@@ -113,8 +113,9 @@ mpv, VS Code and Herdr have their own Cmd keys.
 | `Cmd+Up` / `Cmd+Down` | Start / end of the text. With Shift: select |
 | `Alt+Backspace` | Delete a word |
 
-Obsidian only: `Cmd+H` left sidebar, `Cmd+Shift+F` search all notes,
-`Cmd+Alt+N` new folder, `Cmd+Shift+D` delete note.
+Obsidian only: `Cmd+Shift+H` focus mode (hides every bar), `Cmd+H` left sidebar,
+`Cmd+L` right sidebar, `Cmd+Shift+F` search all notes, `Cmd+Alt+N` new folder,
+`Cmd+D` delete note.
 
 ## Omarchy menu and Folio
 
