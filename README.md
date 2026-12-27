@@ -110,7 +110,7 @@ Inside `hypr/`, the files with Mac behaviour are:
 - `mac-app-keys.lua`: Cmd shortcuts inside ordinary apps, sent as Ctrl
 - `app-switcher.lua`: Cmd+Tab in the current workspace, focused window on top
 - `herdr-keys.lua`, `code-keys.lua`: keys that Herdr and VS Code get themselves
-- `menu-keys.lua`: Ctrl+N, Ctrl+P, Ctrl+L and Ctrl+H in Omarchy's menus
+- `menu-keys.lua`: Ctrl+N, Ctrl+P, Ctrl+L and Ctrl+H in Omarchy's menus and in Folio (files)
 - `bind-registry.lua`: switches other keys off while one of those has focus
 
 After an edit, run `luac -p` on the file, `hyprctl reload` and
