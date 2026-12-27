@@ -286,6 +286,10 @@ o.rebind("SUPER + CTRL + F", "Fill the workspace", hl.dsp.window.fullscreen({ mo
 bind("SUPER + CTRL + T", "Float window, or tile it again", "mac.float()", mac.float())
 bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("left"))
 bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
+-- J and K, next to them: the next or previous layout for this workspace (tiling,
+-- floating, scrolling). Omarchy's Cmd+Alt+L still works; its Cmd+L is a pane key.
+o.rebind("CTRL + ALT + J", "Next workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+o.rebind("CTRL + ALT + K", "Previous workspace layout", "omarchy-hyprland-workspace-layout-toggle back")
 bind("SUPER + CTRL + code:21", "Wider", "mac.widen(60)", mac.widen(60))
 bind("SUPER + CTRL + code:20", "Narrower", "mac.widen(-60)", mac.widen(-60))
 bind("SUPER + CTRL + code:35", "Wider gap between windows", "mac.gap(1)", mac.gap(1))
