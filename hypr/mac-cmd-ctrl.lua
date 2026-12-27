@@ -108,6 +108,36 @@ function mac.float()
   end
 end
 
+-- Ctrl+Alt+H and L: float at the left or right half of the screen, full height,
+-- with the same gaps as two tiled windows. Cmd+Ctrl+T tiles the window again.
+local function gap_size(option)
+  local gap = hl.get_config(option)
+  return type(gap) == "table" and (gap.left or gap[1]) or gap
+end
+function mac.half(side)
+  return function()
+    local window = hl.get_active_window()
+    if not window then
+      return
+    end
+    if (window.fullscreen or 0) ~= 0 then
+      dispatch(hl.dsp.window.fullscreen({ mode = window.fullscreen == 1 and "maximized" or "fullscreen" }))
+    end
+    if not window.floating then
+      dispatch(hl.dsp.window.float({ action = "on" }))
+    end
+    local monitor = window.monitor
+    local width, height = monitor_size(monitor)
+    local reserved = monitor.reserved
+    local left, top = monitor.x + reserved.left, monitor.y + reserved.top
+    width, height = width - reserved.left - reserved.right, height - reserved.top - reserved.bottom
+    local border = hl.get_config("general.border_size")
+    local outer, inner = gap_size("general.gaps_out") + border, gap_size("general.gaps_in") + border
+    dispatch(hl.dsp.window.resize({ x = math.floor(width / 2 - outer - inner), y = math.floor(height - 2 * outer) }))
+    dispatch(hl.dsp.window.move({ x = math.floor(left + (side == "left" and outer or width / 2 + inner)), y = math.floor(top + outer) }))
+  end
+end
+
 -- Equals and minus: 60 px wider or narrower. A window at the right side of the
 -- screen moves its left edge, so there the step goes the other way.
 function mac.widen(step)
@@ -180,6 +210,8 @@ end
 
 o.rebind("SUPER + CTRL + F", "Fill the workspace", hl.dsp.window.fullscreen({ mode = "maximized" }))
 bind("SUPER + CTRL + T", "Float window, or tile it again", "mac.float()", mac.float())
+bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("left"))
+bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
 bind("SUPER + CTRL + code:21", "Wider", "mac.widen(60)", mac.widen(60))
 bind("SUPER + CTRL + code:20", "Narrower", "mac.widen(-60)", mac.widen(-60))
 bind("SUPER + CTRL + code:35", "Wider gap between windows", "mac.gap(1)", mac.gap(1))
