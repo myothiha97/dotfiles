@@ -25,8 +25,13 @@ fi
 
 # Find a file with a preview (ff), or find it and open it in the editor (eff)
 if (( $+commands[fzf] && $+commands[bat] )); then
-  alias ff="fzf --preview 'bat --theme=ansi --style=numbers --color=always {}'"
-  eff() { local file; file=$(ff) && [[ -n $file ]] && ${EDITOR:-nvim} "$file" "$@" }
+  alias ff="fzf --preview 'bat --theme=ansi --style=numbers --color=always -- {}'"
+  # "./" keeps a file named like "+cmd" or "-c" from being read as an option.
+  eff() {
+    local file; file=$(ff) && [[ -n $file ]] || return
+    [[ $file == /* ]] || file="./$file"
+    ${EDITOR:-nvim} "$file" "$@"
+  }
   # Coloured man pages
   export MANROFFOPT='-c' MANPAGER="sh -c 'col -bx | bat --theme=ansi -l man -p'"
 fi
