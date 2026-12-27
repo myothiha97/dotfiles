@@ -78,7 +78,7 @@ local neovim_keys = {
 -- still go to tmux, which switches session with them.
 local shots = { [3] = { "fullscreen save", "Screenshot of the screen" }, [4] = { "region", "Screenshot of a part" }, [5] = { "smart", "Screenshot, pick what" } }
 function mac_shot(n)
-  local take = "OMARCHY_SCREENSHOT_DIR=~/Pictures/screen-shorts omarchy-capture-screenshot " .. shots[n][1]
+  local take = "omarchy-capture-screenshot " .. shots[n][1]
   return function()
     local window = hl.get_active_window()
     if window and window.class == "com.mitchellh.ghostty" then

@@ -97,7 +97,7 @@ AeroSpace are not used here.
 | `vscode/` | Keybindings and snippets | `~/.config/Code/User/` |
 | `mpv/input.conf` | Player keys from `iina/Custom.conf` | `~/.config/mpv/input.conf` |
 | `linux/bin/` | Small helper scripts | `~/.local/bin/` |
-| `linux/env.d/` | Session variables | `~/.config/uwsm/env.d/` |
+| `linux/omasnap/` | Screenshot folder | `~/.config/omasnap/` |
 | `linux/systemd/` | Keeps Ghostty's font size apart from the desktop text size | `~/.config/systemd/user/` |
 | `linux/system/` | Copies of files in `/etc` | see below |
 
@@ -108,6 +108,7 @@ Inside `hypr/`, the files with Mac behaviour are:
 - `mac-app-keys.lua`: Cmd shortcuts inside ordinary apps, sent as Ctrl
 - `app-switcher.lua`: Cmd+Tab in the current workspace, focused window on top
 - `herdr-keys.lua`, `code-keys.lua`: keys that Herdr and VS Code get themselves
+- `menu-keys.lua`: Ctrl+N and Ctrl+P in Omarchy's menus
 - `bind-registry.lua`: switches other keys off while one of those has focus
 
 After an edit, run `luac -p` on the file, `hyprctl reload` and
@@ -121,7 +122,8 @@ ln -s ~/.dotfiles/herdr/config.toml ~/.config/herdr/config.toml
 ln -s ~/.dotfiles/mpv/input.conf ~/.config/mpv/input.conf
 ln -s ~/.dotfiles/vscode/keybindings.json ~/.config/Code/User/keybindings.json
 ln -s ~/.dotfiles/vscode/snippets ~/.config/Code/User/snippets
-ln -s ~/.dotfiles/linux/env.d/screenshots ~/.config/uwsm/env.d/screenshots
+mkdir -p ~/.config/omasnap
+ln -s ~/.dotfiles/linux/omasnap/omasnap.conf ~/.config/omasnap/omasnap.conf
 ln -s ~/.dotfiles/linux/bin/* ~/.local/bin/
 ln -s ~/.dotfiles/linux/systemd/ghostty-font-size.service ~/.config/systemd/user/
 systemctl --user enable --now ghostty-font-size.service
