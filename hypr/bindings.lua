@@ -36,6 +36,7 @@ require("hypr.mac-keys")
 require("hypr.mac-cmd-ctrl")
 require("hypr.herdr-keys")
 require("hypr.code-keys")
+require("hypr.menu-keys")
 -- What Cmd+J and Cmd+K did before. Cmd+L cycled the layout, which Cmd+Alt+L still does.
 o.bind("SUPER + SHIFT + J", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + SHIFT + K", "Keybindings", { menu = "learn.keybindings" })
