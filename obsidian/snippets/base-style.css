@@ -133,3 +133,23 @@ body {
 body {
   --file-line-width: 900px;
 }
+
+/* --- LINUX --- */
+
+/* The window bar lies on top of the tabs there, so it must be see-through */
+.mod-linux.is-hidden-frameless .titlebar {
+  background-color: transparent !important;
+}
+
+/* Focus mode hides the window buttons too: windows close with the keyboard */
+.mod-linux.focus-mode .titlebar-button-container {
+  display: none;
+}
+
+/* San Francisco, the Mac's font, does not exist there. Adwaita Sans is based on
+   Inter, which looks much like it. */
+.mod-linux {
+  --font-interface-theme: "Adwaita Sans", "Inter";
+  --font-text-theme: "Adwaita Sans", "Inter";
+  --font-monospace-theme: "JetBrains Mono";
+}

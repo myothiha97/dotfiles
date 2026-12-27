@@ -218,6 +218,10 @@ Obsidian fall back to defaults and save those. Each plugin's `data.json`
 - **Editor:** Vim key bindings on, Readable line length on
 - **Community plugins:** turn on the four above
 
+On Linux the same files are used. `base-style.css` ends with a Linux part: tabs
+that stay visible under the window bar, no window buttons in focus mode, and a font
+close to the Mac's.
+
 The vault opens `.md` files from anywhere, so make it the default app:
 
 ```sh
