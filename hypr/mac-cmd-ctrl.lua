@@ -217,11 +217,12 @@ function mac.half(side)
   end
 end
 
--- Cmd+Ctrl+P: pin the window where it is, at its own size. A pinned window stays
--- on top and on every workspace. The same key unpins it and puts it back on the
--- workspace, position and size it was pinned from. You stay where you are, unless
--- that leaves you on an empty workspace: then you go along, and it disappears.
--- Only a floating window can be pinned, so a tiled one floats in the meantime.
+-- Cmd+Ctrl+P: pin the window, which moves it to workspace 0 and takes you along.
+-- The same key there puts it back on the workspace, position and size it came from,
+-- and the empty workspace 0 disappears.
+-- Cmd+Ctrl+Shift+P: keep the window on top instead, where it is, on every
+-- workspace. The same key puts it back too. Only a floating window can stay on
+-- top, so a tiled one floats in the meantime.
 
 -- Where it came from is kept in a tag on the window, which a reload keeps too.
 local ORIGIN = "pinned-from_"
@@ -396,12 +397,13 @@ local function tile_in_place(window, origin)
   dispatch(hl.dsp.window.float({ action = "off", window = "address:" .. window.address }))
 end
 
-local function put_back(window, origin)
+-- You stay where you are, unless that is an empty workspace now or `go_along` is set.
+local function put_back(window, origin, go_along)
   local here = tostring(hl.get_active_workspace().id)
   local away = here ~= origin.workspace
   local come_back = false
   for _, other in ipairs(hl.get_workspace_windows(here)) do
-    come_back = come_back or (away and other.address ~= window.address and not other.pinned)
+    come_back = come_back or (away and not go_along and other.address ~= window.address and not other.pinned)
   end
   -- Going there and back, and building the layout again, must not show.
   local animated = hl.get_config("animations.enabled")
@@ -428,7 +430,70 @@ local function put_back(window, origin)
   hl.config({ animations = { enabled = animated } })
 end
 
+local function note_origin(window)
+  remember_origin(window)
+  layouts[window.address] = not window.floating and tiled_windows(tostring(window.workspace.id)) or nil
+end
+
+local function latest_window(matches)
+  local latest
+  for _, window in ipairs(hl.get_windows({ mapped = true })) do
+    if matches(window) and (not latest or window.focus_history_id < latest.focus_history_id) then
+      latest = window
+    end
+  end
+  return latest
+end
+
+-- Workspace 0 is Omarchy's workspace 10. Every screen has its own.
+local function workspace_zero(monitor)
+  return o.workspaces.workspace_id(monitor, 10)
+end
+local function on_zero(window)
+  return window.monitor ~= nil and window.workspace.id == workspace_zero(window.monitor)
+end
+
 function mac.pin()
+  local function toggle()
+    local window = hl.get_active_window()
+    if not window then
+      return
+    end
+    if not on_zero(window) then
+      if window.pinned then -- kept on top until now
+        dispatch(hl.dsp.window.pin({ action = "off" }))
+      else
+        note_origin(window)
+      end
+      local origin = origin_of(window)
+      dispatch(hl.dsp.window.move({ workspace = tostring(workspace_zero(window.monitor)) }))
+      if origin and origin.tiled then
+        dispatch(hl.dsp.window.float({ action = "off" }))
+      end
+      return
+    end
+
+    local origin = origin_of(window)
+    forget_origin(window)
+    if origin then
+      if origin.tiled then
+        dispatch(hl.dsp.window.float({ action = "on" }))
+      end
+      put_back(window, origin, true)
+    else -- moved here by hand
+      local other = latest_window(function(other) return not on_zero(other) and other.workspace.id > 0 end)
+      if other then
+        dispatch(hl.dsp.window.move({ workspace = tostring(other.workspace.id) }))
+      end
+    end
+    layouts[window.address] = nil
+  end
+  return function()
+    leave_fullscreen(toggle)
+  end
+end
+
+function mac.keep_on_top()
   local function toggle()
     local window = hl.get_active_window()
     if not window then
@@ -444,10 +509,8 @@ function mac.pin()
       layouts[window.address] = nil
       return
     end
-    remember_origin(window)
-    layouts[window.address] = nil
+    note_origin(window)
     if not window.floating then
-      layouts[window.address] = tiled_windows(tostring(window.workspace.id))
       local x, y, width, height = window.at.x, window.at.y, window.size.x, window.size.y
       dispatch(hl.dsp.window.float({ action = "on" }))
       dispatch(hl.dsp.window.resize({ x = width, y = height }))
@@ -460,19 +523,10 @@ function mac.pin()
   end
 end
 
--- Cmd+Ctrl+O: go to the pinned window, and with the same key back to the window or
--- workspace it was pressed in, like prefix + o in tmux.
+-- Cmd+Ctrl+O: go to workspace 0, and with the same key back to where you were, like
+-- prefix + o in tmux. With nothing there it goes to a window that is kept on top.
 local came_from
-local function latest_window(matches)
-  local latest
-  for _, window in ipairs(hl.get_windows({ mapped = true })) do
-    if matches(window) and (not latest or window.focus_history_id < latest.focus_history_id) then
-      latest = window
-    end
-  end
-  return latest
-end
-local function leave_pinned()
+local function leave_top_window()
   local back = came_from
   came_from = nil
   local target = back and back.window and hl.get_window(back.window)
@@ -490,15 +544,24 @@ local function leave_pinned()
 end
 function mac.go_to_pinned()
   return function()
-    local window = hl.get_active_window()
-    if window and window.pinned then
-      leave_pinned()
+    local window, workspace = hl.get_active_window(), hl.get_active_workspace()
+    if workspace.id == workspace_zero(hl.get_active_monitor()) then
+      dispatch(hl.dsp.focus({ workspace = "previous_per_monitor" }))
       return
     end
-    local pinned = latest_window(function(other) return other.pinned end)
+    local pinned = latest_window(on_zero)
     if pinned then
-      came_from = { window = window and "address:" .. window.address, workspace = tostring(hl.get_active_workspace().id) }
       dispatch(hl.dsp.focus({ window = "address:" .. pinned.address }))
+      return
+    end
+    if window and window.pinned then
+      leave_top_window()
+      return
+    end
+    local top = latest_window(function(other) return other.pinned end)
+    if top then
+      came_from = { window = window and "address:" .. window.address, workspace = tostring(workspace.id) }
+      dispatch(hl.dsp.focus({ window = "address:" .. top.address }))
     else
       hl.exec_cmd("omarchy-notification-send 'No pinned window' 'Cmd+Ctrl+P pins the focused one'")
     end
@@ -579,7 +642,8 @@ o.rebind("SUPER + CTRL + F", "Fill the workspace", hl.dsp.window.fullscreen({ mo
 bind("SUPER + CTRL + T", "Float window, or tile it again", "mac.float()", mac.float())
 bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("left"))
 bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
-bind("SUPER + CTRL + P", "Pin window on top, or unpin it", "mac.pin()", mac.pin())
+bind("SUPER + CTRL + P", "Pin window to workspace 0, or put it back", "mac.pin()", mac.pin())
+bind("SUPER + CTRL + SHIFT + P", "Keep window on top, or put it back", "mac.keep_on_top()", mac.keep_on_top())
 bind("SUPER + CTRL + O", "Go to the pinned window, and back", "mac.go_to_pinned()", mac.go_to_pinned())
 -- J and K, next to them: the next or previous layout for this workspace (tiling,
 -- floating, scrolling). Omarchy's Cmd+Alt+L still works; its Cmd+L is a pane key.

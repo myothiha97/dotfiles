@@ -49,11 +49,12 @@ right button to resize it.
 
 | Key | Action |
 | --- | --- |
-| `Cmd+Ctrl+P` | Pin the window: it stays on top and on every workspace. Again: unpin it and put it back where it was |
-| `Cmd+Ctrl+O` | Go to the pinned window. Again: go back to where you were |
+| `Cmd+Ctrl+P` | Pin: move the window to workspace 0 and go along. Again: put it back where it was |
+| `Cmd+Ctrl+O` | Go to workspace 0. Again: go back to where you were |
+| `Cmd+Ctrl+Shift+P` | Keep the window on top, on every workspace. Again: put it back |
 
-If unpinning leaves the current workspace empty, you go back with the window.
-Alt+H/J/K/L skip a pinned window.
+Workspace 0 disappears when its last window leaves. Alt+H/J/K/L skip a window that
+is kept on top.
 
 ## Workspaces
 
@@ -66,8 +67,8 @@ Alt+H/J/K/L skip a pinned window.
 | `Cmd+Ctrl+G` | Tiling on or off in this workspace |
 | `Cmd+Ctrl+A` | Tile every window here |
 
-In a floating workspace the focused window comes to the front. Only a pinned one
-stays above it.
+In a floating workspace the focused window comes to the front. Only one that is
+kept on top stays above it.
 
 ## Apps
 

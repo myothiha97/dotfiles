@@ -108,8 +108,8 @@ Inside `hypr/`, the files with Mac behaviour are:
 - `mac-keys.lua`: Alt+H/J/K/L and Alt+arrows for windows, screenshots, closing
 - `mac-cmd-ctrl.lua`: Cmd+Ctrl keys that open or focus an app, and place windows;
   Ctrl+Alt+H and L put a window on the left or right half, Ctrl+Alt+J and K switch
-  the workspace layout, Cmd+Ctrl+P pins a window on top (and puts it back), and
-  Cmd+Ctrl+O goes to it and back. mpv is on Ctrl+Alt+O here
+  the workspace layout, Cmd+Ctrl+P pins a window to workspace 0 (and puts it
+  back), Cmd+Ctrl+O goes there and back, Cmd+Ctrl+Shift+P keeps a window on top. mpv is on Ctrl+Alt+O here
 - `mac-app-keys.lua`: Cmd shortcuts inside ordinary apps, sent as Ctrl
 - `app-switcher.lua`: Cmd+Tab in the current workspace, focused window on top
 - `herdr-keys.lua`, `code-keys.lua`: keys that Herdr and VS Code get themselves
