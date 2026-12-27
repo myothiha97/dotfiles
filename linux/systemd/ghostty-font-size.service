@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep Ghostty's font size independent of the system text scale
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.dotfiles/ghostty/linux-font-size.sh
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -96,7 +96,8 @@ font-family = "JetBrains Mono"
 # font size is set to 14 since 2026-11-02: tried live with Cmd+= and it read better
 # than 13 (set 2026-10-14, after 12.5 read too small). Also matches Neovide (h14).
 # font-size = 14
-font-size = 14.2
+# No spaces around "=": Omarchy's text size setting rewrites "font-size = ".
+font-size=14.2
 adjust-cell-height = 35%
 # use below setting if you want wider line width
 # adjust-cell-width = 4%
@@ -316,3 +317,6 @@ keybind = super+digit_0=text:\x1b[27;5;48~
 # Custom app icon (Dock and app switcher). Needs a full quit and reopen.
 macos-icon = custom
 macos-custom-icon = /Users/mtkh97/.dotfiles/ghostty/neovim-icon-78.png
+
+# Linux-only settings. The link exists only there, so macOS skips this.
+config-file = ?"~/.config/ghostty/linux.conf"

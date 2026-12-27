@@ -14,7 +14,7 @@ typeset -U path PATH
 
 # OPENSPEC:START
 # OpenSpec shell completions configuration
-fpath=("/Users/mtkh97/.zsh/completions" $fpath)
+fpath=("$HOME/.zsh/completions" $fpath)
 # NOTE: no compinit here, it runs once below.
 # OPENSPEC:END
 
@@ -63,8 +63,12 @@ zstyle ':completion:*' cache-path ~/.cache/zsh/compcache
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#666666"
 ZSH_AUTOSUGGEST_STRATEGY=(history)
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=80          # skip very long lines
-[[ -r $BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
-  source $BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# Homebrew path first, then Arch's.
+for _zas in ${BREW_PREFIX:-/opt/homebrew}/share /usr/share/zsh/plugins; do
+  [[ -r $_zas/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source $_zas/zsh-autosuggestions/zsh-autosuggestions.zsh && break
+done
+unset _zas
 bindkey '^L' autosuggest-accept
 # bindkey '^;' autosuggest-accept
 
@@ -88,7 +92,7 @@ export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || pr
     [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
   fi
 }
-export PATH="/opt/homebrew/opt/ruby@3.2/bin:$PATH"
+[[ -d /opt/homebrew/opt/ruby@3.2/bin ]] && export PATH="/opt/homebrew/opt/ruby@3.2/bin:$PATH"
 export EDITOR="nvim"
 export VISUAL="nvim"
 
@@ -117,7 +121,11 @@ function f() {
 }
 
 # Copy current branch name to clipboard
-alias copybr="git branch --show-current | pbcopy"
+if [[ $OSTYPE == darwin* ]]; then
+  alias copybr="git branch --show-current | pbcopy"
+else
+  alias copybr="git branch --show-current | wl-copy"
+fi
 # alias clh='history -p && :> ~/.zsh_history && exec $SHELL'
 
 clear-screen-widget() {
@@ -136,7 +144,11 @@ bindkey '^O' clear-screen-widget
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 # pnpm
-export PNPM_HOME="/Users/mtkh97/Library/pnpm"
+if [[ $OSTYPE == darwin* ]]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+else
+  export PNPM_HOME="$HOME/.local/share/pnpm"
+fi
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
@@ -183,4 +195,12 @@ alias clw='CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/mtkh97/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+
+# Linux: keep tmux in its own socket folder. Changing the Omarchy theme repaints
+# every pane of the default tmux server; it cannot find this one.
+if [[ $OSTYPE == linux* ]]; then
+  export TMUX_TMPDIR="$HOME/.local/state/tmux"
+  [[ -d $TMUX_TMPDIR ]] || mkdir -p -m 700 "$TMUX_TMPDIR"
+  source "$HOME/.dotfiles/zsh/omarchy.zsh"
+fi
