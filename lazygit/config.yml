@@ -16,21 +16,13 @@ git:
   # suspect is delta asking the terminal for its background colour, so --dark
   # pins it and skips that query; --no-gitconfig keeps outside delta settings
   # out. Theme: TwoDark (Atom One Dark port), built in, no bat cache needed.
-  # Backgrounds are GitHub dark's add/remove tints. Undo: delete `pagers`.
+  # Backgrounds are GitHub dark's add/remove tints. Undo: delete `diffRenderers`.
 
-  # To turn off syntax colours, comment out the whole `pagers` block below.
-
-  pagers:
+  # To turn off syntax colours, comment out the whole `diffRenderers` block below.
+  diffRenderers:
     - colorArg: always
-      pager: >-
-        delta --no-gitconfig --dark --paging=never --tabs=0
-        --syntax-theme=TwoDark --keep-plus-minus-markers
-        --file-style=raw --file-decoration-style=none
-        --hunk-header-style=raw --hunk-header-decoration-style=none
-        --max-line-length=0
-        --plus-style='syntax #12261e' --plus-emph-style='syntax #12261e'
-        --minus-style='syntax #25171c' --minus-emph-style='syntax #25171c'
-
+      command: >-
+        delta --no-gitconfig --dark --paging=never --tabs=0 --syntax-theme=TwoDark --keep-plus-minus-markers --file-style=raw --file-decoration-style=none --hunk-header-style=raw --hunk-header-decoration-style=none --max-line-length=0 --plus-style='syntax #12261e' --plus-emph-style='syntax #12261e' --minus-style='syntax #25171c' --minus-emph-style='syntax #25171c'
 gui:
   # Lazygit cannot truly hide the Commits/Stash panels by default in 0.62.2,
   # so bias the layout toward the currently focused area instead.
