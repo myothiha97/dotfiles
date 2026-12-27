@@ -108,33 +108,107 @@ function mac.float()
   end
 end
 
--- Ctrl+Alt+H and L: float at the left or right half of the screen, full height,
--- with the same gaps as two tiled windows. Cmd+Ctrl+T tiles the window again.
+-- Ctrl+Alt+H and L: the left or right half of the screen, full height. A tiled
+-- window stays tiled and the others share the other half. It floats only where
+-- there is no other half to share: on a floating workspace, or with no other
+-- tiled window. A pinned window stays pinned.
 local function gap_size(option)
   local gap = hl.get_config(option)
   return type(gap) == "table" and (gap.left or gap[1]) or gap
 end
+
+local function usable_area(monitor)
+  local width, height = monitor_size(monitor)
+  local reserved = monitor.reserved
+  return {
+    x = monitor.x + reserved.left,
+    y = monitor.y + reserved.top,
+    width = width - reserved.left - reserved.right,
+    height = height - reserved.top - reserved.bottom,
+  }
+end
+
+local function on_floating_workspace(window)
+  for _, tag in ipairs(window.tags) do
+    if tag == "omarchy-floating-workspace" then
+      return true
+    end
+  end
+  return false
+end
+
+-- With a side: whether another tiled window starts further to that side.
+local function has_tiled_neighbor(window, side)
+  for _, other in ipairs(hl.get_workspace_windows(tostring(window.workspace.id))) do
+    if other.address ~= window.address and not other.floating and not other.hidden
+      and (not side or (side == "left" and other.at.x < window.at.x) or (side == "right" and other.at.x > window.at.x)) then
+      return true
+    end
+  end
+  return false
+end
+
+local function float_half(window, side)
+  local area = usable_area(window.monitor)
+  local border = hl.get_config("general.border_size")
+  local outer, inner = gap_size("general.gaps_out") + border, gap_size("general.gaps_in") + border
+  dispatch(hl.dsp.window.float({ action = "on" }))
+  dispatch(hl.dsp.window.resize({ x = math.floor(area.width / 2 - outer - inner), y = math.floor(area.height - 2 * outer) }))
+  dispatch(hl.dsp.window.move({ x = math.floor(area.x + (side == "left" and outer or area.width / 2 + inner)), y = math.floor(area.y + outer) }))
+end
+
+local function tile_half(window, side)
+  local scrolling = window.workspace.tiled_layout == "scrolling"
+  local area = usable_area(window.monitor)
+  dispatch(hl.dsp.window.float({ action = "off" }))
+  if scrolling then
+    dispatch(hl.dsp.layout("promote"))
+    dispatch(hl.dsp.layout("colresize 0.5"))
+  else
+    dispatch(hl.dsp.layout("movetoroot"))
+    if window.size.x > area.width * 0.9 then
+      dispatch(hl.dsp.layout("togglesplit"))
+    end
+    dispatch(hl.dsp.layout("splitratio 1.0 exact"))
+  end
+  local on_left = window.at.x + window.size.x / 2 < area.x + area.width / 2
+  if on_left == (side == "left") then
+    return
+  end
+  if not scrolling then
+    dispatch(hl.dsp.layout("swapsplit"))
+  elseif has_tiled_neighbor(window, side) then
+    dispatch(hl.dsp.layout("swapcol " .. (side == "left" and "l" or "r")))
+  else
+    -- The first or last column: swapping would wrap around, so scroll instead.
+    local inner = gap_size("general.gaps_in") + hl.get_config("general.border_size")
+    local middle = area.x + area.width / 2
+    local target = side == "left" and middle - inner - window.size.x or middle + inner
+    dispatch(hl.dsp.layout(("move %+d"):format(math.floor(target - window.at.x))))
+  end
+end
+
 function mac.half(side)
-  return function()
+  local function place()
     local window = hl.get_active_window()
     if not window then
       return
     end
-    if (window.fullscreen or 0) ~= 0 then
+    if window.pinned or on_floating_workspace(window) or not has_tiled_neighbor(window) then
+      float_half(window, side)
+    else
+      tile_half(window, side)
+    end
+  end
+  return function()
+    local window = hl.get_active_window()
+    if window and (window.fullscreen or 0) ~= 0 then
       dispatch(hl.dsp.window.fullscreen({ mode = window.fullscreen == 1 and "maximized" or "fullscreen" }))
+      -- The window has its normal size again only after this key is handled.
+      hl.timer(place, { type = "oneshot", timeout = 20 })
+    else
+      place()
     end
-    if not window.floating then
-      dispatch(hl.dsp.window.float({ action = "on" }))
-    end
-    local monitor = window.monitor
-    local width, height = monitor_size(monitor)
-    local reserved = monitor.reserved
-    local left, top = monitor.x + reserved.left, monitor.y + reserved.top
-    width, height = width - reserved.left - reserved.right, height - reserved.top - reserved.bottom
-    local border = hl.get_config("general.border_size")
-    local outer, inner = gap_size("general.gaps_out") + border, gap_size("general.gaps_in") + border
-    dispatch(hl.dsp.window.resize({ x = math.floor(width / 2 - outer - inner), y = math.floor(height - 2 * outer) }))
-    dispatch(hl.dsp.window.move({ x = math.floor(left + (side == "left" and outer or width / 2 + inner)), y = math.floor(top + outer) }))
   end
 end
 

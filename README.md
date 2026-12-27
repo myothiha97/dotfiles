@@ -104,11 +104,11 @@ AeroSpace are not used here.
 Inside `hypr/`, the files with Mac behaviour are:
 
 - `mac-keys.lua`: Alt+H/J/K/L and Alt+arrows for windows, screenshots, closing
-- `mac-cmd-ctrl.lua`: Cmd+Ctrl keys that open or focus an app, and place windows
+- `mac-cmd-ctrl.lua`: Cmd+Ctrl keys that open or focus an app, and place windows;
+  Ctrl+Alt+H and L put a window on the left or right half
 - `mac-app-keys.lua`: Cmd shortcuts inside ordinary apps, sent as Ctrl
 - `app-switcher.lua`: Cmd+Tab in the current workspace, focused window on top
 - `herdr-keys.lua`, `code-keys.lua`: keys that Herdr and VS Code get themselves
-- `Ctrl+Alt+H` / `Ctrl+Alt+L` (in `mac-cmd-ctrl.lua`): float the window at the left or right half; `Cmd+Ctrl+T` tiles it again
 - `menu-keys.lua`: Ctrl+N, Ctrl+P, Ctrl+L and Ctrl+H in Omarchy's menus
 - `bind-registry.lua`: switches other keys off while one of those has focus
 
