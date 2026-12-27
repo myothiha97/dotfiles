@@ -251,6 +251,48 @@ function mac.pin()
   end
 end
 
+-- Ctrl+Alt+O: go to the pinned window, and with the same key back to the window or
+-- empty workspace it was pressed in, like prefix + o in tmux.
+local came_from
+local function latest_window(matches)
+  local latest
+  for _, window in ipairs(hl.get_windows({ mapped = true })) do
+    if matches(window) and (not latest or window.focus_history_id < latest.focus_history_id) then
+      latest = window
+    end
+  end
+  return latest
+end
+function mac.go_to_pinned()
+  return function()
+    local window = hl.get_active_window()
+    if window and window.pinned then
+      local back = came_from
+      came_from = nil
+      local target = back and back.window and hl.get_window(back.window)
+      if not target and back then
+        dispatch(hl.dsp.focus({ workspace = back.workspace }))
+      end
+      -- Reached another way, or that window is closed: the last used one here.
+      local workspace = hl.get_active_workspace()
+      target = target or latest_window(function(other)
+        return not other.pinned and not other.hidden and other.workspace.id == workspace.id
+      end)
+      if target then
+        dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
+      end
+      return
+    end
+    local pinned = latest_window(function(other) return other.pinned end)
+    if pinned then
+      came_from = { window = window and "address:" .. window.address, workspace = tostring(hl.get_active_workspace().id) }
+      dispatch(hl.dsp.focus({ window = "address:" .. pinned.address }))
+    else
+      hl.exec_cmd("omarchy-notification-send 'No pinned window' 'Ctrl+Alt+P pins the focused one'")
+    end
+  end
+end
+
 -- Equals and minus: 60 px wider or narrower. A window at the right side of the
 -- screen moves its left edge, so there the step goes the other way.
 function mac.widen(step)
@@ -326,6 +368,7 @@ bind("SUPER + CTRL + T", "Float window, or tile it again", "mac.float()", mac.fl
 bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("left"))
 bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
 bind("CTRL + ALT + P", "Pin window on top, or unpin it", "mac.pin()", mac.pin())
+bind("CTRL + ALT + O", "Go to the pinned window, and back", "mac.go_to_pinned()", mac.go_to_pinned())
 -- J and K, next to them: the next or previous layout for this workspace (tiling,
 -- floating, scrolling). Omarchy's Cmd+Alt+L still works; its Cmd+L is a pane key.
 o.rebind("CTRL + ALT + J", "Next workspace layout", "omarchy-hyprland-workspace-layout-toggle")
