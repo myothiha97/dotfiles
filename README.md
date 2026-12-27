@@ -1,7 +1,8 @@
 # dotfiles
 
-Personal macOS terminal and window-management configuration. Files are tracked here
-and symlinked to their live locations.
+Personal terminal and window-management configuration for Linux (Omarchy, in daily use)
+and macOS. Files are tracked here and symlinked to their live locations. Linux setup:
+[Linux (Omarchy)](#linux-omarchy).
 
 ## Included configuration
 
@@ -81,6 +82,57 @@ no symlink, but the clone must live at `~/.dotfiles`. The session pickers use
 
 Local API keys and tokens belong in `~/.zshenv.local`. This file is sourced by
 `zshrc` and must not be committed.
+
+## Linux (Omarchy)
+
+The Mac workflow on Hyprland. `zshrc`, `tmux`, `ghostty`, `yazi`, `lazygit`,
+`workmux` and `obsidian` are shared with macOS. yabai, skhd, Karabiner, IINA and
+AeroSpace are not used here.
+
+| Path | Purpose | Live location |
+| --- | --- | --- |
+| `hypr/` | Hyprland settings and all Mac keys | `~/.config/hypr` (the whole folder) |
+| `ghostty/linux.conf` | Font family and other Linux-only settings | `~/.config/ghostty/linux.conf` |
+| `herdr/config.toml` | Herdr keys (`keys.json` is the macOS app) | `~/.config/herdr/config.toml` |
+| `vscode/` | Keybindings and snippets | `~/.config/Code/User/` |
+| `mpv/input.conf` | Player keys from `iina/Custom.conf` | `~/.config/mpv/input.conf` |
+| `linux/bin/` | Small helper scripts | `~/.local/bin/` |
+| `linux/env.d/` | Session variables | `~/.config/uwsm/env.d/` |
+| `linux/systemd/` | Keeps Ghostty's font size apart from the desktop text size | `~/.config/systemd/user/` |
+| `linux/system/` | Copies of files in `/etc` | see below |
+
+Inside `hypr/`, the files with Mac behaviour are:
+
+- `mac-keys.lua`: Alt+H/J/K/L and Alt+arrows for windows, screenshots, closing
+- `mac-cmd-ctrl.lua`: Cmd+Ctrl keys that open or focus an app, and place windows
+- `mac-app-keys.lua`: Cmd shortcuts inside ordinary apps, sent as Ctrl
+- `app-switcher.lua`: Cmd+Tab in the current workspace, focused window on top
+- `herdr-keys.lua`, `code-keys.lua`: keys that Herdr and VS Code get themselves
+- `bind-registry.lua`: switches other keys off while one of those has focus
+
+After an edit, run `luac -p` on the file, `hyprctl reload` and
+`hyprctl configerrors`. The last one misses Lua syntax errors in required files.
+
+```sh
+ln -s ~/.dotfiles/hypr ~/.config/hypr
+ln -s ~/.dotfiles/ghostty/linux.conf ~/.config/ghostty/linux.conf
+ln -s ~/.dotfiles/lazygit/config.yml ~/.config/lazygit/config.yml
+ln -s ~/.dotfiles/herdr/config.toml ~/.config/herdr/config.toml
+ln -s ~/.dotfiles/mpv/input.conf ~/.config/mpv/input.conf
+ln -s ~/.dotfiles/vscode/keybindings.json ~/.config/Code/User/keybindings.json
+ln -s ~/.dotfiles/vscode/snippets ~/.config/Code/User/snippets
+ln -s ~/.dotfiles/linux/env.d/screenshots ~/.config/uwsm/env.d/screenshots
+ln -s ~/.dotfiles/linux/bin/* ~/.local/bin/
+ln -s ~/.dotfiles/linux/systemd/ghostty-font-size.service ~/.config/systemd/user/
+systemctl --user enable --now ghostty-font-size.service
+
+# Caps Lock (hold = Control, tap = Escape), and a debugger that can attach to
+# running programs as on macOS. These need root, so they are copies, not links.
+sudo install -Dm644 ~/.dotfiles/linux/system/keyd.conf /etc/keyd/default.conf
+sudo install -m644 ~/.dotfiles/linux/system/60-debugger-attach.conf /etc/sysctl.d/
+```
+
+VS Code's `settings.json` is not tracked: it holds work paths and this repo is public.
 
 ## Yazi
 
@@ -646,7 +698,7 @@ Every flag is explained in `lazygit/config.yml`.
 - Only lazygit uses it. Plain `git diff` in a shell and nvim are unaffected.
 - `|` (cycle pagers) does nothing here: with one pager, lazygit shows
   "No other pagers configured". The plain view is not one of the choices.
-- Undo: delete the `pagers` block.
+- Undo: delete the `diffRenderers` block.
 
 Known limitations and concerns:
 
