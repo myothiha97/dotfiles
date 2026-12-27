@@ -1,0 +1,12 @@
+#!/bin/bash
+# Older Next.js versions (12.x) ship a compiler that aborts on this Mac's 16 KB
+# memory pages: "<jemalloc>: Unsupported system page size". Without it Next uses
+# its WebAssembly build, which works. Run this in a project after an install
+# brings the broken one back. It only touches node_modules.
+dir=node_modules/@next/swc-linux-arm64-gnu
+[[ -d $dir ]] || { echo "Nothing to fix here."; exit 0; }
+if (ulimit -c 0; node -e 'const b = require(process.argv[1]); b.parseSync ? b.parseSync("1", Buffer.from("{}")) : 0' "$PWD/$dir") 2>&1 | grep -q 'Unsupported system page size'; then
+  rm -rf -- "$dir" && echo "Removed the compiler that cannot run here. Next will use its WebAssembly one."
+else
+  echo "The compiler works here, nothing changed."
+fi

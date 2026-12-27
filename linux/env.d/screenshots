@@ -1,0 +1,2 @@
+# One folder for every screenshot, as on the Mac.
+export OMARCHY_SCREENSHOT_DIR="$HOME/Pictures/screen-shorts"
