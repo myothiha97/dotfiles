@@ -28,7 +28,7 @@ local apps = {
   { key = "M", name = "Slack", class = "slack", launch = o.launch("slack") },
   { key = "N", name = "Neovide", class = "neovide", launch = o.launch("neovide") },
   { key = "semicolon", name = "YouTube Music", class = "chrome-music.youtube.com__-default", launch = o.launch_webapp("https://music.youtube.com/") },
-  { key = "O", name = "mpv", class = "mpv", launch = o.launch("mpv --player-operation-mode=pseudo-gui") },
+  { key = "O", mods = "CTRL + ALT", name = "mpv", class = "mpv", launch = o.launch("mpv --player-operation-mode=pseudo-gui") },
   { key = "U", name = "Claude", class = "com.anthropic.claude", launch = o.launch("claude-desktop") },
   { key = "comma", name = "Obsidian", class = "md.obsidian.obsidian", launch = o.launch("obsidian") },
   { key = "W", name = "Herdr", class = "org.omarchy.herdr", launch = "omarchy-launch-terminal-herdr" },
@@ -71,7 +71,7 @@ function mac.app(class)
 end
 
 for _, app in ipairs(apps) do
-  bind("SUPER + CTRL + " .. app.key, app.name, ("mac.app(%q)"):format(app.class), mac.app(app.class))
+  bind((app.mods or "SUPER + CTRL") .. " + " .. app.key, app.name, ("mac.app(%q)"):format(app.class), mac.app(app.class))
 end
 
 --------------------------------------------------------------------- Tiling --
@@ -217,10 +217,217 @@ function mac.half(side)
   end
 end
 
--- Ctrl+Alt+P: pin the window where it is, at its own size, and unpin it. A pinned
--- window stays on top and on every workspace. Only a floating window can be
--- pinned, so a tiled one floats for as long as it is pinned.
-local WAS_TILED = "pinned-from-tiling"
+-- Cmd+Ctrl+P: pin the window where it is, at its own size. A pinned window stays
+-- on top and on every workspace. The same key unpins it and puts it back on the
+-- workspace, position and size it was pinned from. You stay where you are, unless
+-- that leaves you on an empty workspace: then you go along, and it disappears.
+-- Only a floating window can be pinned, so a tiled one floats in the meantime.
+
+-- Where it came from is kept in a tag on the window, which a reload keeps too.
+local ORIGIN = "pinned-from_"
+local function column_of(window)
+  local left, column = {}, 0
+  for _, other in ipairs(hl.get_workspace_windows(tostring(window.workspace.id))) do
+    if not other.floating and not other.hidden and other.at.x < window.at.x and not left[other.at.x] then
+      left[other.at.x], column = true, column + 1
+    end
+  end
+  return column
+end
+
+local function forget_origin(window)
+  for _, tag in ipairs(window.tags) do
+    if tag:sub(1, #ORIGIN) == ORIGIN then
+      dispatch(hl.dsp.window.tag({ tag = "-" .. tag }))
+    end
+  end
+end
+
+local function remember_origin(window)
+  forget_origin(window)
+  dispatch(hl.dsp.window.tag({ tag = ("+%s%d_%d_%d_%d_%d_%d_%s"):format(ORIGIN, window.workspace.id, window.at.x, window.at.y,
+    window.size.x, window.size.y, column_of(window), window.floating and "floating" or "tiled") }))
+end
+
+local function origin_of(window)
+  for _, tag in ipairs(window.tags) do
+    local id, x, y, width, height, column, state = tag:match("^" .. ORIGIN:gsub("%-", "%%-") .. "(%d+)_(%-?%d+)_(%-?%d+)_(%d+)_(%d+)_(%d+)_(%a+)$")
+    if id then
+      return { workspace = id, x = tonumber(x), y = tonumber(y), width = tonumber(width), height = tonumber(height), column = tonumber(column), tiled = state == "tiled" }
+    end
+  end
+end
+
+-- Give the window the share of its split that it had: `size` out of `total`.
+local function set_share(size, total, first)
+  local gap = 2 * (gap_size("general.gaps_in") + hl.get_config("general.border_size"))
+  local share = (size + gap) / (total + gap)
+  dispatch(hl.dsp.layout(("splitratio %.4f exact"):format(2 * (first and share or 1 - share))))
+end
+
+-- Scrolling: the same column again, as wide as before.
+local function tile_in_column(window, origin, area)
+  dispatch(hl.dsp.window.float({ action = "off" }))
+  dispatch(hl.dsp.layout("promote"))
+  local gap = 2 * (gap_size("general.gaps_in") + hl.get_config("general.border_size"))
+  dispatch(hl.dsp.layout(("colresize %.4f"):format(math.min(1, (origin.width + gap) / (area.width - 2 * gap_size("general.gaps_out"))))))
+  for _ = 1, 20 do
+    local column = column_of(window)
+    if column == origin.column or (column < origin.column and not has_tiled_neighbor(window, "right")) then
+      break
+    end
+    dispatch(hl.dsp.layout(column > origin.column and "swapcol l" or "swapcol r"))
+  end
+end
+
+local function tiled_windows(workspace)
+  local list = {}
+  for _, window in ipairs(hl.get_workspace_windows(workspace)) do
+    if not window.floating and not window.hidden then
+      table.insert(list, { address = window.address, x = window.at.x, y = window.at.y, width = window.size.x, height = window.size.y })
+    end
+  end
+  return list
+end
+
+-- Cut a list of tiles in two along a straight line, as the tiling did.
+local function cut(tiles)
+  for _, way in ipairs({ { "x", "width", "r" }, { "y", "height", "d" } }) do
+    local at, size = way[1], way[2]
+    table.sort(tiles, function(a, b) return a[at] < b[at] end)
+    local start, reach = tiles[1][at], tiles[1][at] + tiles[1][size]
+    for index = 2, #tiles do
+      if tiles[index][at] >= reach then
+        local last = reach
+        for rest = index, #tiles do
+          last = math.max(last, tiles[rest][at] + tiles[rest][size])
+        end
+        local one, two = {}, {}
+        for n, tile in ipairs(tiles) do
+          table.insert(n < index and one or two, tile)
+        end
+        return one, two, way[3], reach - start, last - start
+      end
+      reach = math.max(reach, tiles[index][at] + tiles[index][size])
+    end
+  end
+end
+
+-- The tile in the top left corner stands for a whole group until that is cut.
+local function corner(tiles)
+  local found = tiles[1]
+  for _, tile in ipairs(tiles) do
+    if tile.x + tile.y < found.x + found.y then
+      found = tile
+    end
+  end
+  return found.address
+end
+
+-- Build a layout again: the corner tile has all the space, and every cut gives a
+-- part of it to another one.
+local function split_again(tiles)
+  if #tiles < 2 then
+    return
+  end
+  local one, two, side, size, total = cut(tiles)
+  if not one then
+    return
+  end
+  dispatch(hl.dsp.focus({ window = "address:" .. corner(one) }))
+  dispatch(hl.dsp.layout("preselect " .. side))
+  dispatch(hl.dsp.window.float({ action = "off", window = "address:" .. corner(two) }))
+  dispatch(hl.dsp.focus({ window = "address:" .. corner(two) }))
+  set_share(size, total, true)
+  split_again(one)
+  split_again(two)
+end
+local function rebuild(tiles)
+  for _, tile in ipairs(tiles) do
+    dispatch(hl.dsp.window.float({ action = "on", window = "address:" .. tile.address }))
+  end
+  dispatch(hl.dsp.window.float({ action = "off", window = "address:" .. corner(tiles) }))
+  split_again(tiles)
+end
+
+-- The tiles as they were when the window was pinned. Forgotten by a reload.
+local layouts = {}
+local function known_layout(window, workspace)
+  local tiles, now = layouts[window.address], {}
+  for _, tile in ipairs(tiled_windows(workspace)) do
+    now[tile.address] = true
+  end
+  local count = 0
+  for _, tile in ipairs(tiles or {}) do
+    if tile.address ~= window.address then
+      if not now[tile.address] then
+        return nil
+      end
+      now[tile.address] = nil
+      count = count + 1
+    end
+  end
+  return count > 0 and next(now) == nil and tiles or nil
+end
+
+-- Tiling: the same layout if the other windows are still the same ones.
+-- Otherwise split the window that has its old place now.
+local function tile_in_place(window, origin)
+  local tiles = known_layout(window, origin.workspace)
+  if tiles then
+    rebuild(tiles)
+    return
+  end
+  local x, y = origin.x + origin.width / 2, origin.y + origin.height / 2
+  for _, over in ipairs(tiled_windows(origin.workspace)) do
+    if x >= over.x and x <= over.x + over.width and y >= over.y and y <= over.y + over.height then
+      local beside = over.width - origin.width > over.height - origin.height
+      local first
+      if beside then
+        first = x < over.x + over.width / 2
+      else
+        first = y < over.y + over.height / 2
+      end
+      dispatch(hl.dsp.focus({ window = "address:" .. over.address }))
+      dispatch(hl.dsp.layout("preselect " .. (beside and (first and "l" or "r") or (first and "u" or "d"))))
+      break
+    end
+  end
+  dispatch(hl.dsp.window.float({ action = "off", window = "address:" .. window.address }))
+end
+
+local function put_back(window, origin)
+  local here = tostring(hl.get_active_workspace().id)
+  local away = here ~= origin.workspace
+  local come_back = false
+  for _, other in ipairs(hl.get_workspace_windows(here)) do
+    come_back = come_back or (away and other.address ~= window.address and not other.pinned)
+  end
+  -- Going there and back, and building the layout again, must not show.
+  local animated = hl.get_config("animations.enabled")
+  hl.config({ animations = { enabled = false } })
+  if away then
+    dispatch(hl.dsp.window.move({ workspace = origin.workspace }))
+    dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+  end
+  if not origin.tiled then
+    dispatch(hl.dsp.window.resize({ x = origin.width, y = origin.height }))
+    dispatch(hl.dsp.window.move({ x = origin.x, y = origin.y }))
+  elseif not has_tiled_neighbor(window) then
+    dispatch(hl.dsp.window.float({ action = "off" }))
+  else
+    local area = usable_area(window.monitor)
+    local place = window.workspace.tiled_layout == "scrolling" and tile_in_column or tile_in_place
+    place(window, origin, area)
+  end
+  if come_back then
+    dispatch(hl.dsp.focus({ workspace = here }))
+  else
+    dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+  end
+  hl.config({ animations = { enabled = animated } })
+end
+
 function mac.pin()
   local function toggle()
     local window = hl.get_active_window()
@@ -228,22 +435,24 @@ function mac.pin()
       return
     end
     if window.pinned then
-      local tile = has_tag(window, WAS_TILED) and not has_tag(window, "omarchy-floating-workspace")
+      local origin = origin_of(window)
       dispatch(hl.dsp.window.pin({ action = "off" }))
-      dispatch(hl.dsp.window.tag({ tag = "-" .. WAS_TILED }))
-      if tile then
-        dispatch(hl.dsp.window.float({ action = "off" }))
+      forget_origin(window)
+      if origin then
+        put_back(window, origin)
       end
+      layouts[window.address] = nil
       return
     end
-    local tiled = not window.floating
-    if tiled then
+    remember_origin(window)
+    layouts[window.address] = nil
+    if not window.floating then
+      layouts[window.address] = tiled_windows(tostring(window.workspace.id))
       local x, y, width, height = window.at.x, window.at.y, window.size.x, window.size.y
       dispatch(hl.dsp.window.float({ action = "on" }))
       dispatch(hl.dsp.window.resize({ x = width, y = height }))
       dispatch(hl.dsp.window.move({ x = x, y = y }))
     end
-    dispatch(hl.dsp.window.tag({ tag = (tiled and "+" or "-") .. WAS_TILED }))
     dispatch(hl.dsp.window.pin({ action = "on" }))
   end
   return function()
@@ -251,8 +460,8 @@ function mac.pin()
   end
 end
 
--- Ctrl+Alt+O: go to the pinned window, and with the same key back to the window or
--- empty workspace it was pressed in, like prefix + o in tmux.
+-- Cmd+Ctrl+O: go to the pinned window, and with the same key back to the window or
+-- workspace it was pressed in, like prefix + o in tmux. Cmd+Ctrl+0 only goes back.
 local came_from
 local function latest_window(matches)
   local latest
@@ -263,24 +472,33 @@ local function latest_window(matches)
   end
   return latest
 end
+function mac.leave_pinned()
+  return function()
+    local window, back = hl.get_active_window(), came_from
+    came_from = nil
+    if not back and not (window and window.pinned) then
+      return
+    end
+    local target = back and back.window and hl.get_window(back.window)
+    if not target and back then
+      dispatch(hl.dsp.focus({ workspace = back.workspace }))
+    end
+    -- Reached another way, or that window is closed: the last used one here.
+    local workspace = hl.get_active_workspace()
+    target = target or latest_window(function(other)
+      return not other.pinned and not other.hidden and other.workspace.id == workspace.id
+    end)
+    if target then
+      dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
+    end
+  end
+end
 function mac.go_to_pinned()
+  local leave = mac.leave_pinned()
   return function()
     local window = hl.get_active_window()
     if window and window.pinned then
-      local back = came_from
-      came_from = nil
-      local target = back and back.window and hl.get_window(back.window)
-      if not target and back then
-        dispatch(hl.dsp.focus({ workspace = back.workspace }))
-      end
-      -- Reached another way, or that window is closed: the last used one here.
-      local workspace = hl.get_active_workspace()
-      target = target or latest_window(function(other)
-        return not other.pinned and not other.hidden and other.workspace.id == workspace.id
-      end)
-      if target then
-        dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
-      end
+      leave()
       return
     end
     local pinned = latest_window(function(other) return other.pinned end)
@@ -288,7 +506,7 @@ function mac.go_to_pinned()
       came_from = { window = window and "address:" .. window.address, workspace = tostring(hl.get_active_workspace().id) }
       dispatch(hl.dsp.focus({ window = "address:" .. pinned.address }))
     else
-      hl.exec_cmd("omarchy-notification-send 'No pinned window' 'Ctrl+Alt+P pins the focused one'")
+      hl.exec_cmd("omarchy-notification-send 'No pinned window' 'Cmd+Ctrl+P pins the focused one'")
     end
   end
 end
@@ -367,8 +585,9 @@ o.rebind("SUPER + CTRL + F", "Fill the workspace", hl.dsp.window.fullscreen({ mo
 bind("SUPER + CTRL + T", "Float window, or tile it again", "mac.float()", mac.float())
 bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("left"))
 bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
-bind("CTRL + ALT + P", "Pin window on top, or unpin it", "mac.pin()", mac.pin())
-bind("CTRL + ALT + O", "Go to the pinned window, and back", "mac.go_to_pinned()", mac.go_to_pinned())
+bind("SUPER + CTRL + P", "Pin window on top, or unpin it", "mac.pin()", mac.pin())
+bind("SUPER + CTRL + O", "Go to the pinned window, and back", "mac.go_to_pinned()", mac.go_to_pinned())
+bind("SUPER + CTRL + code:19", "Back from the pinned window", "mac.leave_pinned()", mac.leave_pinned())
 -- J and K, next to them: the next or previous layout for this workspace (tiling,
 -- floating, scrolling). Omarchy's Cmd+Alt+L still works; its Cmd+L is a pane key.
 o.rebind("CTRL + ALT + J", "Next workspace layout", "omarchy-hyprland-workspace-layout-toggle")
@@ -470,6 +689,7 @@ o.bind("SUPER + CTRL + ALT + H", "Hardware menu", { menu = "hardware" })
 o.bind("SUPER + CTRL + ALT + I", "Toggle locking on idle", "omarchy-toggle-idle")
 o.bind("SUPER + CTRL + ALT + K", "Herdr keybindings", "omarchy-menu-herdr-keybindings")
 o.bind("SUPER + CTRL + ALT + N", "Network", { panel = "omarchy.network" })
+o.bind("SUPER + CTRL + ALT + P", "Power", { panel = "omarchy.power" })
 o.bind("SUPER + CTRL + ALT + O", "Toggle menu", { menu = "toggle" })
 o.bind("SUPER + CTRL + ALT + A", "Audio", { panel = "omarchy.audio" })
 o.bind("SUPER + CTRL + ALT + S", "Share", { menu = "share" })
