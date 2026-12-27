@@ -42,7 +42,11 @@ for n = 1, 10 do
     share("SUPER + code:" .. (n + 9), "Switch to workspace " .. n, o.workspaces.focus(n))
   end
 end
-share("SUPER + " .. require("default.hypr.keyboard").key("SLASH"), "Monitor scaling up", hl.dsp.exec_cmd("omarchy-hyprland-monitor-scaling up"))
+local slash = require("default.hypr.keyboard").key("SLASH")
+share("SUPER + " .. slash, "Monitor scaling up", hl.dsp.exec_cmd("omarchy-hyprland-monitor-scaling up"))
+-- Shift reverses it. Omarchy has these two the other way round.
+o.rebind("SUPER + SHIFT + " .. slash, "Monitor scaling down", "omarchy-hyprland-monitor-scaling down")
+o.rebind("SUPER + ALT + " .. slash, "Passwords", { omarchy = "1password" })
 share("SUPER + CTRL + L", "Lock system", hl.dsp.exec_cmd("omarchy-system-lock"))
 
 -- Cmd+W closes any window and Cmd+F makes it full screen, or normal again. In a
