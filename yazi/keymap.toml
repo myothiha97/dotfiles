@@ -41,7 +41,7 @@ prepend_keymap = [
   # `%h` is the hovered file and `%s` the selected ones. Yazi dropped the older
   # `$0` / `$@` shell variables, so those two are the only forms that work.
   # Everything after `--` is passed through raw, with no escaping needed.
-  { on = "F", run = "shell -- open -R %h", desc = "Reveal in Finder" },
+  { on = "F", run = "shell -- ~/.dotfiles/yazi/reveal.sh %h", desc = "Show in the file manager" },
 
   # Copy the real files to the macOS clipboard, so Cmd+V pastes them in Finder.
   # Yazi's own yank is internal to yazi, so this runs alongside it.

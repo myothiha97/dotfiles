@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for Omarchy's script when a theme is changed from a terminal, where
+# it could find tmux through TMUX_TMPDIR (see zshrc). tmux keeps its own colours.
+exit 0

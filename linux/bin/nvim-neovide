@@ -1,0 +1,3 @@
+#!/bin/bash
+# Sets guifont via --cmd before RPC attach, preventing the monospace font error.
+exec /usr/bin/nvim --cmd "set guifont=JetBrains\\ Mono,JetBrainsMono\\ Nerd\\ Font:h13.33" "$@"

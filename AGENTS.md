@@ -214,7 +214,7 @@ Checks:
 
 Hot path:
 
-- `git.pagers`: the pager (delta) runs once per diff shown, so every flag
+- `git.diffRenderers` (`git.pagers` before lazygit 0.67): the pager (delta) runs once per diff shown, so every flag
   added there costs on every file or commit selected. Baseline 2026-10-16:
   ~30 ms per normal diff, ~140 ms for 4k lines.
 

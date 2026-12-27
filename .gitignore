@@ -11,3 +11,6 @@ karabiner/automatic_backups/
 
 # Python bytecode from agents/bin scripts
 __pycache__/
+
+# Backups that Omarchy leaves next to a file it changes
+hypr/*.bak.*

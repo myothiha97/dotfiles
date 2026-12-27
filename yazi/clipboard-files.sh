@@ -23,6 +23,24 @@ if [ "$#" -eq 0 ]; then
 	set -- "$hovered"
 fi
 
+# Linux (Wayland). wl-copy offers one format at a time, so a single image goes
+# on as image data, which agents (Claude Code, Codex) paste as an attachment.
+# Anything else goes on as file URIs, which file managers paste as files.
+if [ "$(uname)" = Linux ]; then
+	if [ "$#" -eq 1 ] && [ -f "$1" ]; then
+		type=$(file --brief --mime-type -- "$1")
+		case "$type" in
+			image/png|image/jpeg|image/gif|image/webp)
+				exec wl-copy --type "$type" <"$1" >/dev/null 2>&1 ;;
+		esac
+	fi
+	for path in "$@"; do
+		case "$path" in /*) ;; *) path="$PWD/$path" ;; esac
+		printf 'file://%s\r\n' "$(jq -rn --arg p "$path" '$p | split("/") | map(@uri) | join("/")')"
+	done | wl-copy --type text/uri-list >/dev/null 2>&1
+	exit
+fi
+
 osascript -l JavaScript - "$@" <<'JXA'
 function run(argv) {
 	ObjC.import('AppKit')
