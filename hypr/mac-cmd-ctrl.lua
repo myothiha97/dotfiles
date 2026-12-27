@@ -128,13 +128,25 @@ local function usable_area(monitor)
   }
 end
 
-local function on_floating_workspace(window)
+local function has_tag(window, name)
   for _, tag in ipairs(window.tags) do
-    if tag == "omarchy-floating-workspace" then
+    if tag == name then
       return true
     end
   end
   return false
+end
+
+-- Run a function once the focused window is not full screen or maximized.
+local function leave_fullscreen(action)
+  local window = hl.get_active_window()
+  if window and (window.fullscreen or 0) ~= 0 then
+    dispatch(hl.dsp.window.fullscreen({ mode = window.fullscreen == 1 and "maximized" or "fullscreen" }))
+    -- The window has its normal size again only after this key is handled.
+    hl.timer(action, { type = "oneshot", timeout = 20 })
+  else
+    action()
+  end
 end
 
 -- With a side: whether another tiled window starts further to that side.
@@ -194,21 +206,48 @@ function mac.half(side)
     if not window then
       return
     end
-    if window.pinned or on_floating_workspace(window) or not has_tiled_neighbor(window) then
+    if window.pinned or has_tag(window, "omarchy-floating-workspace") or not has_tiled_neighbor(window) then
       float_half(window, side)
     else
       tile_half(window, side)
     end
   end
   return function()
+    leave_fullscreen(place)
+  end
+end
+
+-- Ctrl+Alt+P: pin the window where it is, at its own size, and unpin it. A pinned
+-- window stays on top and on every workspace. Only a floating window can be
+-- pinned, so a tiled one floats for as long as it is pinned.
+local WAS_TILED = "pinned-from-tiling"
+function mac.pin()
+  local function toggle()
     local window = hl.get_active_window()
-    if window and (window.fullscreen or 0) ~= 0 then
-      dispatch(hl.dsp.window.fullscreen({ mode = window.fullscreen == 1 and "maximized" or "fullscreen" }))
-      -- The window has its normal size again only after this key is handled.
-      hl.timer(place, { type = "oneshot", timeout = 20 })
-    else
-      place()
+    if not window then
+      return
     end
+    if window.pinned then
+      local tile = has_tag(window, WAS_TILED) and not has_tag(window, "omarchy-floating-workspace")
+      dispatch(hl.dsp.window.pin({ action = "off" }))
+      dispatch(hl.dsp.window.tag({ tag = "-" .. WAS_TILED }))
+      if tile then
+        dispatch(hl.dsp.window.float({ action = "off" }))
+      end
+      return
+    end
+    local tiled = not window.floating
+    if tiled then
+      local x, y, width, height = window.at.x, window.at.y, window.size.x, window.size.y
+      dispatch(hl.dsp.window.float({ action = "on" }))
+      dispatch(hl.dsp.window.resize({ x = width, y = height }))
+      dispatch(hl.dsp.window.move({ x = x, y = y }))
+    end
+    dispatch(hl.dsp.window.tag({ tag = (tiled and "+" or "-") .. WAS_TILED }))
+    dispatch(hl.dsp.window.pin({ action = "on" }))
+  end
+  return function()
+    leave_fullscreen(toggle)
   end
 end
 
@@ -286,6 +325,7 @@ o.rebind("SUPER + CTRL + F", "Fill the workspace", hl.dsp.window.fullscreen({ mo
 bind("SUPER + CTRL + T", "Float window, or tile it again", "mac.float()", mac.float())
 bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("left"))
 bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
+bind("CTRL + ALT + P", "Pin window on top, or unpin it", "mac.pin()", mac.pin())
 -- J and K, next to them: the next or previous layout for this workspace (tiling,
 -- floating, scrolling). Omarchy's Cmd+Alt+L still works; its Cmd+L is a pane key.
 o.rebind("CTRL + ALT + J", "Next workspace layout", "omarchy-hyprland-workspace-layout-toggle")
