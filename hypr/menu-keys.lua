@@ -1,6 +1,6 @@
--- Ctrl+N and Ctrl+P move down and up in Omarchy's menus, next to the arrow keys.
--- They are on only while one of these layers is open, so terminals, Neovim and
--- browsers keep their own Ctrl+N and Ctrl+P.
+-- In Omarchy's menus, Ctrl+N and Ctrl+P move down and up like the arrow keys, and
+-- Ctrl+L picks an item or opens its submenu like Enter. They are on only while one
+-- of these layers is open, so terminals, Neovim and browsers keep these keys.
 
 local send = require("hypr.mac-app-keys").send
 
@@ -14,6 +14,7 @@ local menus = {
 local binds = {
   hl.bind("CTRL + N", send("", "Down", true), { repeating = true }),
   hl.bind("CTRL + P", send("", "Up", true), { repeating = true }),
+  hl.bind("CTRL + L", send("", "Return", true)),
 }
 
 local open = 0
