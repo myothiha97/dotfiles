@@ -461,7 +461,7 @@ function mac.pin()
 end
 
 -- Cmd+Ctrl+O: go to the pinned window, and with the same key back to the window or
--- workspace it was pressed in, like prefix + o in tmux. Cmd+Ctrl+0 only goes back.
+-- workspace it was pressed in, like prefix + o in tmux.
 local came_from
 local function latest_window(matches)
   local latest
@@ -472,33 +472,27 @@ local function latest_window(matches)
   end
   return latest
 end
-function mac.leave_pinned()
-  return function()
-    local window, back = hl.get_active_window(), came_from
-    came_from = nil
-    if not back and not (window and window.pinned) then
-      return
-    end
-    local target = back and back.window and hl.get_window(back.window)
-    if not target and back then
-      dispatch(hl.dsp.focus({ workspace = back.workspace }))
-    end
-    -- Reached another way, or that window is closed: the last used one here.
-    local workspace = hl.get_active_workspace()
-    target = target or latest_window(function(other)
-      return not other.pinned and not other.hidden and other.workspace.id == workspace.id
-    end)
-    if target then
-      dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
-    end
+local function leave_pinned()
+  local back = came_from
+  came_from = nil
+  local target = back and back.window and hl.get_window(back.window)
+  if not target and back then
+    dispatch(hl.dsp.focus({ workspace = back.workspace }))
+  end
+  -- Reached another way, or that window is closed: the last used one here.
+  local workspace = hl.get_active_workspace()
+  target = target or latest_window(function(other)
+    return not other.pinned and not other.hidden and other.workspace.id == workspace.id
+  end)
+  if target then
+    dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
   end
 end
 function mac.go_to_pinned()
-  local leave = mac.leave_pinned()
   return function()
     local window = hl.get_active_window()
     if window and window.pinned then
-      leave()
+      leave_pinned()
       return
     end
     local pinned = latest_window(function(other) return other.pinned end)
@@ -587,7 +581,6 @@ bind("CTRL + ALT + H", "Left half of the screen", 'mac.half("left")', mac.half("
 bind("CTRL + ALT + L", "Right half of the screen", 'mac.half("right")', mac.half("right"))
 bind("SUPER + CTRL + P", "Pin window on top, or unpin it", "mac.pin()", mac.pin())
 bind("SUPER + CTRL + O", "Go to the pinned window, and back", "mac.go_to_pinned()", mac.go_to_pinned())
-bind("SUPER + CTRL + code:19", "Back from the pinned window", "mac.leave_pinned()", mac.leave_pinned())
 -- J and K, next to them: the next or previous layout for this workspace (tiling,
 -- floating, scrolling). Omarchy's Cmd+Alt+L still works; its Cmd+L is a pane key.
 o.rebind("CTRL + ALT + J", "Next workspace layout", "omarchy-hyprland-workspace-layout-toggle")
