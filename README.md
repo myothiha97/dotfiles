@@ -101,6 +101,8 @@ AeroSpace are not used here.
 | `linux/systemd/` | Keeps Ghostty's font size apart from the desktop text size | `~/.config/systemd/user/` |
 | `linux/system/` | Copies of files in `/etc` | see below |
 
+All shortcuts are in the [keyboard manual](docs/omarchy-keys.md).
+
 Inside `hypr/`, the files with Mac behaviour are:
 
 - `mac-keys.lua`: Alt+H/J/K/L and Alt+arrows for windows, screenshots, closing
