@@ -105,7 +105,8 @@ mpv, VS Code and Herdr have their own Cmd keys.
 | `Cmd+H` / `Cmd+L` | Chrome only: previous / next tab |
 | `Cmd+[` / `Cmd+]` | Back / forward |
 | `Cmd+R` / `Cmd+Shift+R` | Reload / reload without cache |
-| `Cmd+L` | Address bar. In Chrome: `Ctrl+L` |
+| `Cmd+Shift+L` | Address bar, in every browser |
+| `Cmd+L` | Address bar, except in Chrome (next tab) |
 | `Cmd+G` | Find next. `Ctrl+F` starts the search, because Cmd+F is full screen |
 | `Cmd+=` / `Cmd+-` | Zoom in / out |
 | `Cmd+B` `Cmd+I` `Cmd+U` | Bold, italic, underline |
