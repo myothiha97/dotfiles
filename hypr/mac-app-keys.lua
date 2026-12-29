@@ -22,6 +22,10 @@ function M.is_browser(window)
   return is_firefox(window) or class:match("^google%-chrome") ~= nil or class:match("^chrom") ~= nil
 end
 
+local function is_chrome(window)
+  return M.is_browser(window) and not is_firefox(window)
+end
+
 local function is_obsidian(window)
   return window.class:lower() == "md.obsidian.obsidian"
 end
@@ -104,7 +108,9 @@ app_key("SUPER + SHIFT + Z", "App: redo", { "CTRL SHIFT", "Z" }, { repeating = t
 app_key("SUPER + SHIFT + V", "App: paste as plain text", { "CTRL SHIFT", "V" })
 app_key("SUPER + G", "App: find next", { "CTRL", "G" }, { omarchy = { "Toggle window grouping", hl.dsp.group.toggle() } })
 app_key("SUPER + SHIFT + F", "Obsidian: search all notes", { "CTRL SHIFT", "F" }, { only = is_obsidian, omarchy = { "File manager", exec("omarchy-launch-files") } })
-app_key("SUPER + H", "Obsidian: left sidebar", { "CTRL", "H" }, { only = is_obsidian })
+app_key("SUPER + H", "Obsidian: left sidebar. Chrome: previous tab", function()
+  M.send("CTRL", is_chrome(hl.get_active_window()) and "Page_Up" or "H")()
+end, { only = function(window) return is_obsidian(window) or is_chrome(window) end })
 app_key("SUPER + SHIFT + H", "Obsidian: focus mode", { "CTRL SHIFT", "H" }, { only = is_obsidian })
 app_key("SUPER + SHIFT + D", "Obsidian: delete note", { "CTRL SHIFT", "D" }, { only = is_obsidian })
 app_key("SUPER + ALT + N", "Obsidian: new folder", { "CTRL ALT", "N" }, { only = is_obsidian })
@@ -118,7 +124,10 @@ app_key("SUPER + O", "App: open", { "CTRL", "O" }, { omarchy = { "Pop window out
 app_key("SUPER + P", "App: print, or command palette", { "CTRL", "P" })
 app_key("SUPER + R", "App: reload", { "CTRL", "R" })
 app_key("SUPER + SHIFT + R", "App: reload without cache", { "CTRL SHIFT", "R" })
-app_key("SUPER + L", "App: address bar", { "CTRL", "L" })
+-- In Chrome Cmd+H and Cmd+L go through the tabs. The address bar there is Ctrl+L.
+app_key("SUPER + L", "App: address bar. Chrome: next tab", function()
+  M.send("CTRL", is_chrome(hl.get_active_window()) and "Page_Down" or "L")()
+end)
 app_key("SUPER + K", "App: link, or quick switcher", { "CTRL", "K" })
 app_key("SUPER + J", "App: Ctrl+J", { "CTRL", "J" })
 app_key("SUPER + D", "App: bookmark", { "CTRL", "D" })
