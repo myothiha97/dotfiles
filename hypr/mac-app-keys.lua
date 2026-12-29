@@ -124,7 +124,9 @@ app_key("SUPER + O", "App: open", { "CTRL", "O" }, { omarchy = { "Pop window out
 app_key("SUPER + P", "App: print, or command palette", { "CTRL", "P" })
 app_key("SUPER + R", "App: reload", { "CTRL", "R" })
 app_key("SUPER + SHIFT + R", "App: reload without cache", { "CTRL SHIFT", "R" })
--- In Chrome Cmd+H and Cmd+L go through the tabs. The address bar there is Ctrl+L.
+-- In Chrome Cmd+H and Cmd+L go through the tabs, so the address bar is also on
+-- Cmd+Shift+L, in every browser.
+app_key("SUPER + SHIFT + L", "Browser: address bar", { "CTRL", "L" }, { only = M.is_browser })
 app_key("SUPER + L", "App: address bar. Chrome: next tab", function()
   M.send("CTRL", is_chrome(hl.get_active_window()) and "Page_Down" or "L")()
 end)
