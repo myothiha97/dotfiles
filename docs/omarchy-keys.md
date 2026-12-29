@@ -19,7 +19,7 @@ The shortcuts of this desktop. Omarchy calls the Cmd key "Super".
 | --- | --- |
 | `Alt+H` `Alt+J` `Alt+K` `Alt+L` | Focus the window left, below, above, right |
 | `Alt+Shift+H` `Alt+Shift+J` `Alt+Shift+K` `Alt+Shift+L` | Swap with the window on that side |
-| `Alt+Left` `Alt+Down` `Alt+Up` `Alt+Right` | Same as Alt+H/J/K/L. With Shift they swap |
+| `Alt+Left` `Alt+Down` `Alt+Up` `Alt+Right` | Same as Alt+H/J/K/L. With Shift they swap. In ordinary apps Left and Right move by word instead |
 | `Cmd+Tab` | Last used window in this workspace. Hold Cmd and tap Tab to go further back |
 | `Cmd+Shift+Tab` | The other way |
 | `Cmd+W` | Close the window. In a browser: close the tab |
@@ -112,6 +112,7 @@ mpv, VS Code and Herdr have their own Cmd keys.
 | `Cmd+Alt+I` / `Cmd+Alt+J` | Developer tools / browser console |
 | `Cmd+Left` / `Cmd+Right` | Start / end of the line. With Shift: select |
 | `Cmd+Up` / `Cmd+Down` | Start / end of the text. With Shift: select |
+| `Alt+Left` / `Alt+Right` | One word left / right. With Shift: select |
 | `Alt+Backspace` | Delete a word |
 
 Obsidian only: `Cmd+Shift+H` focus mode (hides every bar), `Cmd+H` left sidebar,
