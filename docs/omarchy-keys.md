@@ -168,6 +168,7 @@ Saved in `~/Pictures/screen-shorts`.
 | `Cmd+Ctrl+V` | Clipboard history |
 | `Cmd+Ctrl+E` | Emojis |
 | `Alt+Space` | Dictation on or off |
+| `Alt+/` | Switch between English and Burmese typing |
 | `Cmd+Ctrl+B` / `Cmd+Ctrl+D` | Bluetooth / display |
 | `Cmd+Ctrl+Alt+N` / `Cmd+Ctrl+Alt+A` | Network / audio |
 

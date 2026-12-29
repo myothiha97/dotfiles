@@ -75,6 +75,9 @@
 -- over it. The window under the mouse still scrolls, also like macOS.
 hl.config({
   input = {
+    -- Burmese (Unicode) next to English, switched with Alt+/ (mac-keys.lua).
+    -- Keep us first: shortcuts follow the first layout.
+    kb_layout = "us,mm",
     natural_scroll = true,
     touchpad = { natural_scroll = true },
     follow_mouse = 2,
