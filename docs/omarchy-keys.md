@@ -77,7 +77,7 @@ Opens the app in this workspace. If it is already open, goes to it.
 | Key | App |
 | --- | --- |
 | `Cmd+Ctrl+H` | Google Chrome |
-| `Cmd+Ctrl+I` | Firefox |
+| `Cmd+Ctrl+I` | Zen Browser |
 | `Cmd+Ctrl+J` | Ghostty |
 | `Cmd+Ctrl+K` | Files (Folio) |
 | `Cmd+Ctrl+M` | Slack |

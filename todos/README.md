@@ -16,6 +16,7 @@ first idea arrives. Two folders are not apps:
 | [`agents/`](#agents)   | shared agent setup (`agents/`): rules, memory, skills |
 | [`ghostty/`](#ghostty) | terminal config, keybinds, rendering                |
 | [`git/`](#git)         | git config (`~/.gitconfig`, not tracked yet)        |
+| [`hypr/`](#hypr)       | Hyprland keys and window rules (Omarchy)            |
 | [`lazygit/`](#lazygit) | lazygit config and its diff pager                   |
 | [`omarchy/`](#omarchy) | moving this setup to Omarchy (Linux)                |
 | [`skhd/`](#skhd)       | global hotkeys (skhd) and the yabai calls they make |
@@ -62,6 +63,12 @@ To add an idea: create one file in the matching folder, add its row below
 | file | hook | status |
 | ---- | ---- | ------ |
 | [`delta-as-git-pager.md`](git/delta-as-git-pager.md) | syntax-coloured `git diff` in the shell via `core.pager = delta`; deferred, diffs are read in lazygit | open |
+
+## hypr
+
+| file | hook | status |
+| ---- | ---- | ------ |
+| [`zen-browser-key.md`](hypr/zen-browser-key.md) | Cmd+Ctrl+I opens Zen instead of Firefox, and the browser keys work in Zen; made by choice on request | done |
 
 ## lazygit
 

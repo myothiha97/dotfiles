@@ -11,9 +11,15 @@ local M = {}
 
 local own_keys = { neovide = true, mpv = true, ["com.microsoft.VSCode"] = true } -- the last one: code-keys.lua
 
+-- Zen is built on Firefox and has the same keys.
+local function is_firefox(window)
+  local class = window and window.class:lower() or ""
+  return class == "firefox" or class == "zen"
+end
+
 function M.is_browser(window)
   local class = window and window.class:lower() or ""
-  return class == "firefox" or class:match("^google%-chrome") ~= nil or class:match("^chrom") ~= nil
+  return is_firefox(window) or class:match("^google%-chrome") ~= nil or class:match("^chrom") ~= nil
 end
 
 local function is_obsidian(window)
@@ -78,8 +84,7 @@ app_key("SUPER + T", "App: new tab", { "CTRL", "T" }, { ghostty = true, omarchy 
 app_key("SUPER + SHIFT + T", "App: reopen closed tab", { "CTRL SHIFT", "T" }, { only = M.is_browser, omarchy = { "Activity", exec("omarchy-launch-tui btop") } })
 app_key("SUPER + N", "App: new", { "CTRL", "N" })
 app_key("SUPER + SHIFT + N", "App: private window", function()
-  local firefox = hl.get_active_window().class == "firefox"
-  M.send("CTRL SHIFT", firefox and "P" or "N")()
+  M.send("CTRL SHIFT", is_firefox(hl.get_active_window()) and "P" or "N")()
 end, { only = M.is_browser, omarchy = { "Editor", exec("omarchy-launch-editor") } })
 app_key("SUPER + SHIFT + code:34", "App: previous tab", { "CTRL", "Page_Up" })
 app_key("SUPER + SHIFT + code:35", "App: next tab", { "CTRL", "Page_Down" })
