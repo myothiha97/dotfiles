@@ -114,6 +114,7 @@ mpv, VS Code and Herdr have their own Cmd keys.
 | `Cmd+Up` / `Cmd+Down` | Start / end of the text. With Shift: select |
 | `Alt+Left` / `Alt+Right` | One word left / right. With Shift: select |
 | `Alt+Backspace` | Delete a word |
+| `Cmd+Backspace` | Delete to the start of the line. Also in Ghostty |
 
 Obsidian only: `Cmd+Shift+H` focus mode (hides every bar), `Cmd+H` left sidebar,
 `Cmd+L` right sidebar, `Cmd+Shift+F` search all notes, `Cmd+Alt+N` new folder,
@@ -190,6 +191,7 @@ Their usual key does something else here, so they have a new one.
 | Pop window out | `Cmd+Alt+Shift+O` | Cmd+O |
 | Activity (btop) | `Cmd+Alt+Shift+T` | Cmd+Shift+T |
 | Group windows | `Cmd+Ctrl+Alt+G` | Cmd+G |
+| Window transparency | `Cmd+Ctrl+Alt+Backspace` | Cmd+Backspace |
 | Passwords (needs 1Password) | `Cmd+Alt+/` | Cmd+Shift+/ |
 
 ## Changing a key

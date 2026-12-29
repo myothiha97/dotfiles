@@ -151,6 +151,16 @@ end
 -- Option deletes by word.
 app_key("ALT + BACKSPACE", "App: delete word", { "CTRL", "BackSpace" }, { repeating = true })
 
+-- Cmd+Backspace deletes to the start of the line: select it, then delete. Not in
+-- Folio, where Backspace acts on files.
+local select_line, delete = M.send("SHIFT", "Home", true), M.send("", "BackSpace", true)
+local transparency = "omarchy-hyprland-window-transparency-toggle"
+app_key("SUPER + BACKSPACE", "App: delete to start of line", function()
+  select_line()
+  delete()
+end, { only = function(window) return window.class ~= "folio" end, ghostty = true, omarchy = { "Toggle transparency on a window", exec(transparency) } })
+o.bind("SUPER + CTRL + ALT + BACKSPACE", "Toggle transparency on a window", transparency)
+
 -- A second key for Omarchy actions that an app can now cover. Floating is also
 -- on Cmd+Ctrl+T and resizing on Cmd+Ctrl+= and Cmd+Ctrl+-.
 o.bind("SUPER + SHIFT + ALT + S", "Toggle scratchpad", scratchpad)
