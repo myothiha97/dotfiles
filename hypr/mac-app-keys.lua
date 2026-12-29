@@ -153,9 +153,27 @@ for _, arrow in ipairs({
   app_key("SUPER + SHIFT + " .. key, "App: select to " .. place, { mods == "" and "SHIFT" or mods .. " SHIFT", to }, { omarchy = { swap, hl.dsp.window.swap({ direction = direction }) } })
 end
 
--- Option deletes by word. Option+arrows control windows (mac-keys.lua), so moving
--- by word is Ctrl+Left and Ctrl+Right, which Linux apps know already.
+-- Option+Left and Option+Right move by word, with Shift they select. Outside
+-- ordinary apps they control windows, like Alt+H and Alt+L (mac-keys.lua).
+for _, arrow in ipairs({ { "LEFT", "Left", "l" }, { "RIGHT", "Right", "r" } }) do
+  local key, to, direction = table.unpack(arrow)
+  local side = to:lower()
+  app_key("ALT + " .. key, "App: word " .. side, { "CTRL", to }, { repeating = true, mpv = true, omarchy = { "Focus on " .. side .. " window (secondary)", hl.dsp.focus({ direction = direction }) } })
+  app_key("ALT + SHIFT + " .. key, "App: select word " .. side, { "CTRL SHIFT", to }, { repeating = true, mpv = true, omarchy = { "Swap window " .. side .. " (secondary)", hl.dsp.window.swap({ direction = direction }) } })
+end
+
+-- Option deletes by word.
 app_key("ALT + BACKSPACE", "App: delete word", { "CTRL", "BackSpace" }, { repeating = true })
+
+-- Cmd+Backspace deletes to the start of the line: select it, then delete. Not in
+-- Folio, where Backspace acts on files.
+local select_line, delete = M.send("SHIFT", "Home", true), M.send("", "BackSpace", true)
+local transparency = "omarchy-hyprland-window-transparency-toggle"
+app_key("SUPER + BACKSPACE", "App: delete to start of line", function()
+  select_line()
+  delete()
+end, { only = function(window) return window.class ~= "folio" end, ghostty = true, omarchy = { "Toggle transparency on a window", exec(transparency) } })
+o.bind("SUPER + CTRL + ALT + BACKSPACE", "Toggle transparency on a window", transparency)
 
 -- A second key for Omarchy actions that an app can now cover. Floating is also
 -- on Cmd+Ctrl+T and resizing on Cmd+Ctrl+= and Cmd+Ctrl+-.

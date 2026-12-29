@@ -11,8 +11,9 @@ end
 -- an XKB grp: option: the NuPhy has no Right Alt, and keyd merges both Shifts.
 o.bind("ALT + code:61", "Switch between English and Burmese", "hyprctl switchxkblayout all next")
 -- The arrows do the same, as a second layer: an app's own keys go first, and mpv
--- has its own Alt+arrows.
-local arrows = { LEFT = directions.H, DOWN = directions.J, UP = directions.K, RIGHT = directions.L }
+-- has its own Alt+arrows. Left and Right are in mac-app-keys.lua, because in
+-- ordinary apps they move by word.
+local arrows = { DOWN = directions.J, UP = directions.K }
 local arrow_keys = {}
 for key, dir in pairs(arrows) do
   table.insert(arrow_keys, hl.bind("ALT + " .. key, hl.dsp.focus({ direction = dir[1] }), { description = "Focus on " .. dir[2] .. " window (secondary)" }))

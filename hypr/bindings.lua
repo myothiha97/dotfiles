@@ -44,3 +44,15 @@ o.bind("SUPER + SHIFT + K", "Keybindings", { menu = "learn.keybindings" })
 -- Omarchy's Tmux key, started through zsh so it joins the same tmux server as
 -- every Ghostty window (zshrc sets TMUX_TMPDIR).
 o.rebind("SUPER + ALT + RETURN", "Tmux", [[omarchy-launch-terminal zsh -ic "tmux attach || tmux new -s Work"]])
+
+-- Cmd+V in Ghostty also pastes an image (yazi's y, a screenshot) into an agent.
+-- The text paste goes first, as before, and does nothing when there is no text.
+local function paste()
+  o.universal_paste()
+  local window = hl.get_active_window()
+  if window and window.class == "com.mitchellh.ghostty" then
+    hl.exec_cmd("~/.config/hypr/ghostty-key.sh v " .. window.address)
+  end
+end
+o.bind_expressions[paste] = "o.universal_paste"
+o.rebind("SUPER + V", "Universal paste", paste)
