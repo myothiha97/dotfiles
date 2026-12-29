@@ -11,9 +11,19 @@ local M = {}
 
 local own_keys = { neovide = true, mpv = true, ["com.microsoft.VSCode"] = true } -- the last one: code-keys.lua
 
+-- Zen is built on Firefox and has the same keys.
+local function is_firefox(window)
+  local class = window and window.class:lower() or ""
+  return class == "firefox" or class == "zen"
+end
+
 function M.is_browser(window)
   local class = window and window.class:lower() or ""
-  return class == "firefox" or class:match("^google%-chrome") ~= nil or class:match("^chrom") ~= nil
+  return is_firefox(window) or class:match("^google%-chrome") ~= nil or class:match("^chrom") ~= nil
+end
+
+local function is_chrome(window)
+  return M.is_browser(window) and not is_firefox(window)
 end
 
 local function is_obsidian(window)
@@ -78,8 +88,7 @@ app_key("SUPER + T", "App: new tab", { "CTRL", "T" }, { ghostty = true, omarchy 
 app_key("SUPER + SHIFT + T", "App: reopen closed tab", { "CTRL SHIFT", "T" }, { only = M.is_browser, omarchy = { "Activity", exec("omarchy-launch-tui btop") } })
 app_key("SUPER + N", "App: new", { "CTRL", "N" })
 app_key("SUPER + SHIFT + N", "App: private window", function()
-  local firefox = hl.get_active_window().class == "firefox"
-  M.send("CTRL SHIFT", firefox and "P" or "N")()
+  M.send("CTRL SHIFT", is_firefox(hl.get_active_window()) and "P" or "N")()
 end, { only = M.is_browser, omarchy = { "Editor", exec("omarchy-launch-editor") } })
 app_key("SUPER + SHIFT + code:34", "App: previous tab", { "CTRL", "Page_Up" })
 app_key("SUPER + SHIFT + code:35", "App: next tab", { "CTRL", "Page_Down" })
@@ -99,7 +108,9 @@ app_key("SUPER + SHIFT + Z", "App: redo", { "CTRL SHIFT", "Z" }, { repeating = t
 app_key("SUPER + SHIFT + V", "App: paste as plain text", { "CTRL SHIFT", "V" })
 app_key("SUPER + G", "App: find next", { "CTRL", "G" }, { omarchy = { "Toggle window grouping", hl.dsp.group.toggle() } })
 app_key("SUPER + SHIFT + F", "Obsidian: search all notes", { "CTRL SHIFT", "F" }, { only = is_obsidian, omarchy = { "File manager", exec("omarchy-launch-files") } })
-app_key("SUPER + H", "Obsidian: left sidebar", { "CTRL", "H" }, { only = is_obsidian })
+app_key("SUPER + H", "Obsidian: left sidebar. Chrome: previous tab", function()
+  M.send("CTRL", is_chrome(hl.get_active_window()) and "Page_Up" or "H")()
+end, { only = function(window) return is_obsidian(window) or is_chrome(window) end })
 app_key("SUPER + SHIFT + H", "Obsidian: focus mode", { "CTRL SHIFT", "H" }, { only = is_obsidian })
 app_key("SUPER + SHIFT + D", "Obsidian: delete note", { "CTRL SHIFT", "D" }, { only = is_obsidian })
 app_key("SUPER + ALT + N", "Obsidian: new folder", { "CTRL ALT", "N" }, { only = is_obsidian })
@@ -113,7 +124,10 @@ app_key("SUPER + O", "App: open", { "CTRL", "O" }, { omarchy = { "Pop window out
 app_key("SUPER + P", "App: print, or command palette", { "CTRL", "P" })
 app_key("SUPER + R", "App: reload", { "CTRL", "R" })
 app_key("SUPER + SHIFT + R", "App: reload without cache", { "CTRL SHIFT", "R" })
-app_key("SUPER + L", "App: address bar", { "CTRL", "L" })
+-- In Chrome Cmd+H and Cmd+L go through the tabs. The address bar there is Ctrl+L.
+app_key("SUPER + L", "App: address bar. Chrome: next tab", function()
+  M.send("CTRL", is_chrome(hl.get_active_window()) and "Page_Down" or "L")()
+end)
 app_key("SUPER + K", "App: link, or quick switcher", { "CTRL", "K" })
 app_key("SUPER + J", "App: Ctrl+J", { "CTRL", "J" })
 app_key("SUPER + D", "App: bookmark", { "CTRL", "D" })

@@ -15,6 +15,7 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 
 -- Load Omarchy defaults.
 require("hypr.bind-registry") -- before any binding, see herdr-keys.lua
+require("hypr.key-positions") -- before any binding, so Cmd keys work in Burmese
 require("default.hypr.omarchy")
 
 -- Put your personal overrides in these files. They're loaded after Omarchy's

@@ -7,6 +7,9 @@ for key, dir in pairs(directions) do
   o.bind("ALT + " .. key, "Focus on " .. dir[2] .. " window", hl.dsp.focus({ direction = dir[1] }))
   o.bind("ALT + SHIFT + " .. key, "Swap window " .. dir[2], hl.dsp.window.swap({ direction = dir[1] }))
 end
+-- Alt+/ switches between English and Burmese (layouts in input.lua). A bind, not
+-- an XKB grp: option: the NuPhy has no Right Alt, and keyd merges both Shifts.
+o.bind("ALT + code:61", "Switch between English and Burmese", "hyprctl switchxkblayout all next")
 -- The arrows do the same, as a second layer: an app's own keys go first, and mpv
 -- has its own Alt+arrows.
 local arrows = { LEFT = directions.H, DOWN = directions.J, UP = directions.K, RIGHT = directions.L }

@@ -77,7 +77,7 @@ Opens the app in this workspace. If it is already open, goes to it.
 | Key | App |
 | --- | --- |
 | `Cmd+Ctrl+H` | Google Chrome |
-| `Cmd+Ctrl+I` | Firefox |
+| `Cmd+Ctrl+I` | Zen Browser |
 | `Cmd+Ctrl+J` | Ghostty |
 | `Cmd+Ctrl+K` | Files (Folio) |
 | `Cmd+Ctrl+M` | Slack |
@@ -102,9 +102,10 @@ mpv, VS Code and Herdr have their own Cmd keys.
 | `Cmd+S` `Cmd+O` `Cmd+N` `Cmd+P` | Save, open, new, print |
 | `Cmd+T` / `Cmd+Shift+T` | New tab / reopen the closed tab |
 | `Cmd+Shift+[` / `Cmd+Shift+]` | Previous / next tab |
+| `Cmd+H` / `Cmd+L` | Chrome only: previous / next tab |
 | `Cmd+[` / `Cmd+]` | Back / forward |
 | `Cmd+R` / `Cmd+Shift+R` | Reload / reload without cache |
-| `Cmd+L` | Address bar |
+| `Cmd+L` | Address bar. In Chrome: `Ctrl+L` |
 | `Cmd+G` | Find next. `Ctrl+F` starts the search, because Cmd+F is full screen |
 | `Cmd+=` / `Cmd+-` | Zoom in / out |
 | `Cmd+B` `Cmd+I` `Cmd+U` | Bold, italic, underline |
@@ -168,6 +169,7 @@ Saved in `~/Pictures/screen-shorts`.
 | `Cmd+Ctrl+V` | Clipboard history |
 | `Cmd+Ctrl+E` | Emojis |
 | `Alt+Space` | Dictation on or off |
+| `Alt+/` | Switch between English and Burmese typing |
 | `Cmd+Ctrl+B` / `Cmd+Ctrl+D` | Bluetooth / display |
 | `Cmd+Ctrl+Alt+N` / `Cmd+Ctrl+Alt+A` | Network / audio |
 

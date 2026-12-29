@@ -22,7 +22,7 @@ end
 -- so a Chrome tab about Slack is never taken for Slack.
 local apps = {
   { key = "H", name = "Google Chrome", class = "google-chrome", launch = o.launch("google-chrome-stable") },
-  { key = "I", name = "Firefox", class = "firefox", launch = o.launch("firefox") },
+  { key = "I", name = "Zen Browser", class = "zen", launch = o.launch("zen-browser") },
   { key = "J", name = "Ghostty", class = "com.mitchellh.ghostty", launch = o.launch("ghostty") },
   { key = "K", name = "Files", class = "folio", launch = "omarchy-launch-files" },
   { key = "M", name = "Slack", class = "slack", launch = o.launch("slack") },
